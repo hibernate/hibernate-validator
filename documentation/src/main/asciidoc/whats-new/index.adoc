@@ -31,4 +31,7 @@ Corresponding constraint definitions are also available for programmatic constra
 | `@Finite`
 | Checks that a floating-point value is finite (not `NaN` or infinity).
 
+| `@NFeAccessKey` (`org.hibernate.validator.constraints.br`)
+| Checks Brazilian NF-e (Nota Fiscal Eletrônica) access keys.
+
 |===
