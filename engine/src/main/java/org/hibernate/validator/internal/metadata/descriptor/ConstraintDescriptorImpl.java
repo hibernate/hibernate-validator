@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -216,7 +217,7 @@ public class ConstraintDescriptorImpl<T extends Annotation> implements Constrain
 			this.matchingConstraintValidatorDescriptors = CollectionHelper.toImmutableList( crossParameterValidatorDescriptors );
 		}
 
-		this.hashCode = annotationDescriptor.hashCode();
+		this.hashCode = 31 * annotationDescriptor.hashCode() + Objects.hashCode( constraintLocationKind );
 	}
 
 	public ConstraintDescriptorImpl(ConstraintHelper constraintHelper,
@@ -339,7 +340,8 @@ public class ConstraintDescriptorImpl<T extends Annotation> implements Constrain
 			return false;
 		}
 
-		return true;
+		// the same constraint on a field and on its getter are two declarations
+		return constraintLocationKind == that.constraintLocationKind;
 	}
 
 	@Override
