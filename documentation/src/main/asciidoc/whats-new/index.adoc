@@ -15,3 +15,17 @@
 :html-meta-canonical-link: https://docs.hibernate.org/stable/validator/whats-new/en-US/html_single/
 :html-meta-version-family: {hvVersionShort}
 :version-selector-enabled: true
+
+== New constraints
+
+Hibernate Validator {hvVersionShort} adds the following built-in constraints.
+Corresponding constraint definitions are also available for programmatic constraint mapping.
+
+[cols="2,5", options="header"]
+|===
+| Constraint | Purpose
+
+| `@CodiceFiscale`, `@PartitaIVA` (`org.hibernate.validator.constraints.it`)
+| Checks Italian tax codes and VAT numbers, respectively.
+
+|===
