@@ -54,6 +54,7 @@ import org.hibernate.validator.constraints.DateTimeFormat;
 import org.hibernate.validator.constraints.EAN;
 import org.hibernate.validator.constraints.Encoding;
 import org.hibernate.validator.constraints.EndsWith;
+import org.hibernate.validator.constraints.Finite;
 import org.hibernate.validator.constraints.Hexadecimal;
 import org.hibernate.validator.constraints.IBAN;
 import org.hibernate.validator.constraints.ISBN;
@@ -237,7 +238,8 @@ public class MessagePropertiesTest {
 							violationOf( Alphabetic.class ),
 							violationOf( Alphanumeric.class ),
 							violationOf( Numeric.class ),
-							violationOf( Base64.class )
+							violationOf( Base64.class ),
+							violationOf( Finite.class )
 					);
 
 			collectInvalidMessages( locale, invalidMessages, violations );
@@ -493,6 +495,9 @@ public class MessagePropertiesTest {
 
 		@Base64
 		private String base64 = "invalid!";
+
+		@Finite
+		private Double finite = Double.NaN;
 
 		@SuppressWarnings("unused")
 		private boolean scriptAssert = false;
