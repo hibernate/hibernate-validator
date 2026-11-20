@@ -28,4 +28,7 @@ Corresponding constraint definitions are also available for programmatic constra
 | `@CodiceFiscale`, `@PartitaIVA` (`org.hibernate.validator.constraints.it`)
 | Checks Italian tax codes and VAT numbers, respectively.
 
+| `@Finite`
+| Checks that a floating-point value is finite (not `NaN` or infinity).
+
 |===
