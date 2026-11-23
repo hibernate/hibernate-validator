@@ -28,4 +28,7 @@ Corresponding constraint definitions are also available for programmatic constra
 | `@CodiceFiscale`, `@PartitaIVA` (`org.hibernate.validator.constraints.it`)
 | Checks Italian tax codes and VAT numbers, respectively.
 
+| `@NormalizedWhitespace`
+| Checks that whitespace in a character sequence conforms to configurable rules (e.g. only spaces, no consecutive whitespace).
+
 |===
