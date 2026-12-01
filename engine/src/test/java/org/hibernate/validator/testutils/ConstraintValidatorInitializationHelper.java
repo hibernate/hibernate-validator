@@ -6,10 +6,10 @@ import java.util.Collections;
 import java.util.function.Supplier;
 
 import jakarta.validation.ClockProvider;
+import jakarta.validation.ConstraintValidator;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.bean.BeanResolver;
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 import org.hibernate.validator.constraintvalidation.spi.DefaultConstraintValidatorFactory;
 import org.hibernate.validator.internal.engine.ConstraintCreationContext;
@@ -49,20 +49,19 @@ public class ConstraintValidatorInitializationHelper {
 	}
 
 	public static <A extends Annotation, T> void initialize(
-			HibernateConstraintValidator<A, T> constraintValidator,
+			ConstraintValidator<A, T> constraintValidator,
 			ConstraintAnnotationDescriptor<A> annotationDescriptor
 	) {
 		initialize( constraintValidator, annotationDescriptor, getDummyConstraintValidatorInitializationContext() );
 	}
 
 	public static <A extends Annotation, T> void initialize(
-			HibernateConstraintValidator<A, T> constraintValidator,
+			ConstraintValidator<A, T> constraintValidator,
 			ConstraintAnnotationDescriptor<A> annotationDescriptor,
 			HibernateConstraintValidatorInitializationContext initializationContext
 	) {
 		ConstraintDescriptor<A> constraintDescriptor = descriptorFrom( annotationDescriptor );
 		constraintValidator.initialize( constraintDescriptor, initializationContext );
-		constraintValidator.initialize( constraintDescriptor.getAnnotation() );
 	}
 
 	public static HibernateConstraintValidatorInitializationContext getDummyConstraintValidatorInitializationContext() {

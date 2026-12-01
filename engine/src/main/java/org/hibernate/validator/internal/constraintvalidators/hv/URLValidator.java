@@ -5,6 +5,7 @@ import java.net.URISyntaxException;
 import java.util.regex.Pattern;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
@@ -23,7 +24,8 @@ public class URLValidator implements HibernateConstraintValidator<org.hibernate.
 	private Pattern regexp;
 
 	@Override
-	public void initialize(ConstraintDescriptor<org.hibernate.validator.constraints.URL> descriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
+	public void initialize(ConstraintDescriptor<org.hibernate.validator.constraints.URL> descriptor, ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		org.hibernate.validator.constraints.URL url = descriptor.getAnnotation();
 		this.protocol = url.protocol();
 		this.host = url.host();

@@ -1,13 +1,16 @@
 package org.hibernate.validator.constraintvalidation;
 
+import java.lang.invoke.MethodHandles;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.function.Supplier;
 
 import jakarta.validation.ClockProvider;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 
 import org.hibernate.validator.Incubating;
 import org.hibernate.validator.bean.BeanResolver;
+import org.hibernate.validator.internal.util.logging.LoggerFactory;
 import org.hibernate.validator.spi.scripting.ScriptEvaluator;
 import org.hibernate.validator.spi.scripting.ScriptEvaluatorFactory;
 import org.hibernate.validator.spi.scripting.ScriptEvaluatorNotFoundException;
@@ -19,7 +22,15 @@ import org.hibernate.validator.spi.scripting.ScriptEvaluatorNotFoundException;
  * @since 6.0.5
  */
 @Incubating
-public interface HibernateConstraintValidatorInitializationContext {
+public interface HibernateConstraintValidatorInitializationContext extends ConstraintValidatorInitializationContext {
+
+	@Override
+	default <T> T unwrap(Class<T> type) {
+		if ( type == HibernateConstraintValidatorInitializationContext.class || type == ConstraintValidatorInitializationContext.class ) {
+			return type.cast( this );
+		}
+		throw LoggerFactory.make( MethodHandles.lookup() ).getTypeNotSupportedForUnwrappingException( type );
+	}
 
 	/**
 	 * Returns a {@link ScriptEvaluator} created by the {@link ScriptEvaluatorFactory}
@@ -42,6 +53,7 @@ public interface HibernateConstraintValidatorInitializationContext {
 	 * configured during bootstrap, a default implementation using the current system time and the current default time
 	 * zone as returned by {@link Clock#systemDefaultZone()} will be returned.
 	 */
+	@Override
 	ClockProvider getClockProvider();
 
 	/**

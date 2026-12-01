@@ -21,6 +21,7 @@ import java.util.Set;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorFactory;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.OverridesAttribute;
 import jakarta.validation.Payload;
@@ -34,7 +35,6 @@ import org.hibernate.validator.HibernateValidator;
 import org.hibernate.validator.HibernateValidatorConfiguration;
 import org.hibernate.validator.cfg.ConstraintMapping;
 import org.hibernate.validator.constraints.URL;
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 import org.hibernate.validator.constraintvalidators.RegexpURLValidator;
 import org.hibernate.validator.internal.constraintvalidators.bv.PatternValidator;
@@ -158,9 +158,8 @@ public class URLConstrainedTest extends AbstractConstrainedTest {
 				}
 				assertTrue( matchedPatternValidator, "Pattern and URL must reuse the same compiled Pattern" );
 
-				HibernateConstraintValidator<URL, CharSequence> alternative = regexpValidator ? new URLValidator() : new RegexpURLValidator();
+				ConstraintValidator<URL, CharSequence> alternative = regexpValidator ? new URLValidator() : new RegexpURLValidator();
 				alternative.initialize( initialization.descriptor(), initialization.context() );
-				alternative.initialize( annotation );
 				assertSame( cached, compiledPattern( alternative ), "Both supplied URL validators must use the context cache" );
 				assertTrue( alternative.isValid( "http://example.com/path", null ) );
 
@@ -211,15 +210,16 @@ public class URLConstrainedTest extends AbstractConstrainedTest {
 			if ( key == URLValidator.class ) {
 				return key.cast( new URLValidator() {
 					@Override
-					public void initialize(ConstraintDescriptor<URL> descriptor, HibernateConstraintValidatorInitializationContext context) {
+					public void initialize(ConstraintDescriptor<URL> descriptor, ConstraintValidatorInitializationContext context) {
 						super.initialize( descriptor, context );
-						urls.add( new URLInitialization( this, descriptor, context ) );
+						urls.add( new URLInitialization( this, descriptor, context.unwrap( HibernateConstraintValidatorInitializationContext.class ) ) );
 					}
 				} );
 			}
 			if ( key == RegexpURLValidator.class ) {
 				return key.cast( new RegexpURLValidator() {
 					@Override
+					@Deprecated(since = "10.0")
 					public void initialize(ConstraintDescriptor<URL> descriptor, HibernateConstraintValidatorInitializationContext context) {
 						super.initialize( descriptor, context );
 						urls.add( new URLInitialization( this, descriptor, context ) );

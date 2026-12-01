@@ -3,6 +3,7 @@ package org.hibernate.validator.internal.constraintvalidators.hv.password;
 import java.util.Arrays;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.bean.BeanHolder;
@@ -21,7 +22,8 @@ public class NotCompromisedValidatorForCharSequence implements HibernateConstrai
 
 	@Override
 	public void initialize(ConstraintDescriptor<NotCompromised> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
+			ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		String checkerRef = constraintDescriptor.getAnnotation().checker();
 		if ( checkerRef.isEmpty() ) {
 			this.checkerHolder = initializationContext.getBeanResolver()

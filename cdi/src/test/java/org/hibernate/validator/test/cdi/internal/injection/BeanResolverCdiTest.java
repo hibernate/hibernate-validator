@@ -16,6 +16,7 @@ import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.inject.Inject;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.Payload;
 import jakarta.validation.Validation;
 import jakarta.validation.ValidationException;
@@ -265,8 +266,9 @@ public class BeanResolverCdiTest {
 		private BeanHolder<DependentChild> holder;
 
 		@Override
-		public void initialize(ConstraintDescriptor<ResourceConstraint> descriptor, HibernateConstraintValidatorInitializationContext context) {
-			holder = context.getBeanResolver().resolve( DependentChild.class, BeanRetrieval.BEAN );
+		public void initialize(ConstraintDescriptor<ResourceConstraint> descriptor, ConstraintValidatorInitializationContext context) {
+			holder = context.unwrap( HibernateConstraintValidatorInitializationContext.class )
+					.getBeanResolver().resolve( DependentChild.class, BeanRetrieval.BEAN );
 			holder.get();
 			if ( descriptor.getAnnotation().fail() ) {
 				throw new IllegalStateException( "initialization failed" );

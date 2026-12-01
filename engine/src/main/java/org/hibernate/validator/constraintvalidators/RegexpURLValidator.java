@@ -39,6 +39,7 @@ public class RegexpURLValidator implements HibernateConstraintValidator<URL, Cha
 	private Pattern regexp;
 
 	@Override
+	@Deprecated(since = "10.0")
 	public void initialize(ConstraintDescriptor<URL> descriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
 		URL url = descriptor.getAnnotation();
 		this.protocol = url.protocol();
