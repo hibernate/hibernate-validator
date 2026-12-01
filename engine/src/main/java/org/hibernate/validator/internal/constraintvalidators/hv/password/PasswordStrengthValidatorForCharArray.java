@@ -1,6 +1,7 @@
 package org.hibernate.validator.internal.constraintvalidators.hv.password;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.bean.BeanHolder;
@@ -20,7 +21,8 @@ public class PasswordStrengthValidatorForCharArray implements HibernateConstrain
 
 	@Override
 	public void initialize(ConstraintDescriptor<PasswordStrength> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
+			ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		this.minScore = constraintDescriptor.getAnnotation().min();
 		String estimatorRef = constraintDescriptor.getAnnotation().estimator();
 		if ( estimatorRef.isEmpty() ) {

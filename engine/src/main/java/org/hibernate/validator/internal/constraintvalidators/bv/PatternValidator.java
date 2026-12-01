@@ -3,6 +3,7 @@ package org.hibernate.validator.internal.constraintvalidators.bv;
 import java.util.regex.Matcher;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
@@ -22,7 +23,8 @@ public class PatternValidator implements HibernateConstraintValidator<Pattern, C
 	private String escapedRegexp;
 
 	@Override
-	public void initialize(ConstraintDescriptor<Pattern> constraintDescriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
+	public void initialize(ConstraintDescriptor<Pattern> constraintDescriptor, ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		Pattern parameters = constraintDescriptor.getAnnotation();
 		pattern = RegexUtil.compile( parameters.regexp(), parameters.flags(), initializationContext );
 

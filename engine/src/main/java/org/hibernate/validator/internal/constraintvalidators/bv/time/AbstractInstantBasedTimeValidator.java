@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
@@ -27,7 +28,8 @@ public abstract class AbstractInstantBasedTimeValidator<C extends Annotation, T>
 	protected Clock referenceClock;
 
 	@Override
-	public void initialize(ConstraintDescriptor<C> constraintDescriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
+	public void initialize(ConstraintDescriptor<C> constraintDescriptor, ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		try {
 			this.referenceClock = Clock.offset(
 					initializationContext.getClockProvider().getClock(),

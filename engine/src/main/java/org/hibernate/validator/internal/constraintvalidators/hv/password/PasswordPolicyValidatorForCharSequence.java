@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.bean.BeanHolder;
@@ -18,7 +19,8 @@ public class PasswordPolicyValidatorForCharSequence implements HibernateConstrai
 
 	@Override
 	public void initialize(ConstraintDescriptor<PasswordPolicy> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
+			ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		this.rulesHolder = PasswordPolicyValidationHelper.buildRules( constraintDescriptor, initializationContext );
 	}
 

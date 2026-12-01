@@ -160,10 +160,7 @@ public abstract class AbstractConstraintValidatorManagerImpl implements Constrai
 			ConstraintValidator<A, ?> constraintValidator,
 			HibernateConstraintValidatorInitializationContext initializationContext) {
 		try {
-			if ( constraintValidator instanceof HibernateConstraintValidator ) {
-				( (HibernateConstraintValidator<A, ?>) constraintValidator ).initialize( descriptor, initializationContext );
-			}
-			constraintValidator.initialize( descriptor.getAnnotation() );
+			constraintValidator.initialize( descriptor, initializationContext );
 		}
 		catch (RuntimeException e) {
 			if ( e instanceof ConstraintDeclarationException ) {

@@ -8,22 +8,24 @@ import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 
+import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 //spotless:on
 //tag::include[]
-public class ParsableDateTimeFormatValidator implements HibernateConstraintValidator<ParsableDateTimeFormat, String> { // <1>
+public class ParsableDateTimeFormatValidator implements ConstraintValidator<ParsableDateTimeFormat, String> {
 
 	private DateTimeFormatter formatter;
 
 	@Override
 	public void initialize(ConstraintDescriptor<ParsableDateTimeFormat> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
-		formatter = initializationContext.getSharedData( DateTimeFormatterCache.class, DateTimeFormatterCache::new ) // <2>
+			ConstraintValidatorInitializationContext initializationContext) {
+		var hibernateContext = initializationContext.unwrap( HibernateConstraintValidatorInitializationContext.class ); // <1>
+		formatter = hibernateContext.getSharedData( DateTimeFormatterCache.class, DateTimeFormatterCache::new ) // <2>
 				.get( constraintDescriptor.getAnnotation().dateFormat() ); // <3>
 	}
 
