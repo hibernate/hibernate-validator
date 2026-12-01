@@ -3,29 +3,20 @@
 # Uses the same reusable workflow as ci.yml for the build + test pattern.
 
 name: Nightly
+run-name: Nightly (${{ github.ref_name }})
 
 on:
-  schedule:
-    - cron: '25 3 * * *'
   workflow_dispatch:
 
 permissions: { }
 
 jobs:
   reproducible-build-check:
-    if: github.repository == 'hibernate/hibernate-validator' || github.event_name != 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: [ 'main', '9.1', '9.0', '8.0' ]
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
-    with:
-      branch: ${{ matrix.branch }}
     permissions:
       contents: read
 
   build:
-    if: github.repository == 'hibernate/hibernate-validator' || github.event_name != 'schedule'
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
