@@ -1,0 +1,42 @@
+name: Nightly Dispatch
+
+on:
+  schedule:
+    - cron: '25 3 * * *'
+  workflow_dispatch:
+
+permissions: { }
+
+jobs:
+  dispatch:
+    name: Queue nightly for ${{ matrix.branch }}
+    if: github.repository == 'hibernate/hibernate-validator'
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [ 'main', '9.2', '9.1', '8.0', '7.0', '6.2' ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch nightly build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          if ! run_url=$(gh workflow run nightly-build.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
+            printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
+            printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
+            exit 1
+          fi
+
+          if [[ -n "$run_url" ]]; then
+            printf '**Queued.** [Open build run](%s)\n' "$run_url"
+          else
+            printf '**Queued.** [Open Nightly Build history](%s/%s/actions/workflows/nightly-build.yml)\n' \
+                "$GITHUB_SERVER_URL" "$REPOSITORY"
+          fi | tee -a "$GITHUB_STEP_SUMMARY"
