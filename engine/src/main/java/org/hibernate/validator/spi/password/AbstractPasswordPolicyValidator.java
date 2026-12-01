@@ -74,6 +74,7 @@ public abstract class AbstractPasswordPolicyValidator<T>
 	}
 
 	@Override
+	@Deprecated(since = "10.0")
 	public void initialize(ConstraintDescriptor<PasswordPolicy> constraintDescriptor,
 			HibernateConstraintValidatorInitializationContext initializationContext) {
 		this.rulesHolder = PasswordPolicyValidationHelper.buildRules( constraintDescriptor, initializationContext );

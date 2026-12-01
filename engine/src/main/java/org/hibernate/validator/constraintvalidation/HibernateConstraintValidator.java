@@ -3,8 +3,8 @@ package org.hibernate.validator.constraintvalidation;
 import java.lang.annotation.Annotation;
 
 import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintValidatorFactory;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.Incubating;
@@ -21,17 +21,27 @@ import org.hibernate.validator.Incubating;
 public interface HibernateConstraintValidator<A extends Annotation, T> extends ConstraintValidator<A, T> {
 
 	/**
-	 * Initializes the validator in preparation for {@link #isValid(Object, ConstraintValidatorContext)} calls.
-	 * It is an alternative to {@link #initialize(Annotation)} method. Should be used if any additional information
-	 * except annotation is needed to initialize a validator.
-	 * Note, when using {@link HibernateConstraintValidator} user should only override one of the methods, either
-	 * {@link #initialize(ConstraintDescriptor, HibernateConstraintValidatorInitializationContext)} or {@link #initialize(Annotation)}.
-	 * Both methods will be called during initialization, starting with
-	 * {@link #initialize(ConstraintDescriptor, HibernateConstraintValidatorInitializationContext)}.
+	 * Calls the Hibernate Validator initialization overload, followed by the Jakarta Validation
+	 * default implementation, which calls {@link #initialize(Annotation)}.
+	 */
+	@Override
+	default void initialize(ConstraintDescriptor<A> constraintDescriptor, ConstraintValidatorInitializationContext initializationContext) {
+		initialize( constraintDescriptor, initializationContext.unwrap( HibernateConstraintValidatorInitializationContext.class ) );
+		ConstraintValidator.super.initialize( constraintDescriptor, initializationContext );
+	}
+
+	/**
+	 * Initializes the validator with Hibernate Validator-specific contextual information.
+	 * The default implementation of
+	 * {@link #initialize(ConstraintDescriptor, ConstraintValidatorInitializationContext)} calls this method
+	 * before {@link #initialize(Annotation)}.
 	 *
 	 * @param constraintDescriptor a constraint descriptor for a given constraint declaration
 	 * @param initializationContext an initialization context for a current {@link ConstraintValidatorFactory}
+	 * @deprecated Override {@link #initialize(ConstraintDescriptor, ConstraintValidatorInitializationContext)}
+	 * and unwrap the context to {@link HibernateConstraintValidatorInitializationContext}.
 	 */
+	@Deprecated(since = "10.0")
 	default void initialize(ConstraintDescriptor<A> constraintDescriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
 	}
 
