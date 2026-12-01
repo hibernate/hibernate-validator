@@ -111,14 +111,27 @@ In any case:
   E.g. let's say you release 5.6.5 while actively working on 5.7,
   then the development branch for 5.7 must have its `previous.stable` property set to 5.6.5.
 
-**If it is a new major or minor release**:
+### Preparing a maintenance branch
 
-* Reset the migration guide on the `main` branch if you forgot about it when preparing the release.
-* Create a maintenance branch for the previous series, if not already done:
-  * `git branch <x.(y-1)> <last relevant commit on main>`
-  * Update the version on the new branch if necessary:
-    * `mvn versions:set -DnewVersion=<x.(y-1).z>-SNAPSHOT`
-    * `git add -A`, `commit`
-  * `git push upstream` the new branch
-  * Activate GitHub's "branch protection" features on the newly created maintenance branch:
-    https://github.com/hibernate/hibernate-validator/settings/branches/.
+Release the outgoing series from `main` and set the Jenkins
+`DEVELOPMENT_VERSION` to the next series snapshot. For example, release
+`9.1.0.Final` and set `DEVELOPMENT_VERSION` to `9.2.0-SNAPSHOT`.
+
+Use the [prepare-maintenance-branch skill](.agents/skills/prepare-maintenance-branch/SKILL.md)
+to prepare local commits for both branches.
+
+* Create the maintenance branch at the tagged release commit. Use
+  [update-version.sh](https://github.com/hibernate/hibernate-release-scripts/blob/main/update-version.sh)
+  from a clean worktree to set and commit the next snapshot. For `9.1.0.Final`
+  use `9.1.1-SNAPSHOT`. For a `9.1.0` CR, Beta, or Alpha use
+  `9.1.0-SNAPSHOT`.
+* Keep both series guides on the maintenance branch. Enable scheduled Jenkins
+  releases for a Final cut and keep them disabled for a CR, Beta, or Alpha cut.
+* On the updated `main`, reset the migration and What's New guides for the new
+  series. Update `previous.stable` after the outgoing series has a Final, and add
+  the new branch to the nightly reproducibility matrix and Maven Dependabot
+  configuration.
+
+Branch preparation ends with local commits. When publishing the branch, a
+maintainer should ensure [GitHub branch protection](https://github.com/hibernate/hibernate-validator/settings/branches/)
+covers it and check that Jenkins discovers the new branch.
