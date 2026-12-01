@@ -3,6 +3,7 @@ package org.hibernate.validator.internal.constraintvalidators.hv;
 import static org.hibernate.validator.internal.util.logging.Messages.MESSAGES;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.constraints.ScriptAssert;
@@ -27,7 +28,8 @@ public class ScriptAssertValidator extends AbstractScriptAssertValidator<ScriptA
 	private String message;
 
 	@Override
-	public void initialize(ConstraintDescriptor<ScriptAssert> constraintDescriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
+	public void initialize(ConstraintDescriptor<ScriptAssert> constraintDescriptor, ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		ScriptAssert constraintAnnotation = constraintDescriptor.getAnnotation();
 		validateParameters( constraintAnnotation );
 		initialize( constraintAnnotation.lang(), constraintAnnotation.script(), initializationContext );

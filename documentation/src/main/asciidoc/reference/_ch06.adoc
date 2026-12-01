@@ -184,27 +184,18 @@ Refer to <<section-custom-property-paths>> to learn how to use the `ConstraintVa
 control the property path of constraint violations for class-level constraints.
 
 [[constraint-validator-hibernateconstraintvalidator]]
-===== The `HibernateConstraintValidator` extension
+===== Accessing the constraint validator initialization context
 
-Hibernate Validator provides an extension to the `ConstraintValidator` contract: `HibernateConstraintValidator`.
+Jakarta Validation calls `initialize(ConstraintDescriptor, ConstraintValidatorInitializationContext)`.
+Use `ConstraintDescriptor#getAnnotation()` to read the constraint annotation and
+`ConstraintValidatorInitializationContext#getClockProvider()` to obtain the configured clock provider.
+The default implementation calls `initialize(Annotation)` for validators that only need the annotation.
 
-The purpose of this extension is to provide more contextual information to the `initialize()` method
-as, in the current `ConstraintValidator` contract, only the annotation is passed as parameter.
-
-The `initialize()` method of `HibernateConstraintValidator` takes two parameters:
-
- * The `ConstraintDescriptor` of the constraint at hand.
-   You can get access to the annotation using `ConstraintDescriptor#getAnnotation()`.
- * The `HibernateConstraintValidatorInitializationContext` which provides useful helpers and contextual
-   information, such as the clock provider or the temporal validation tolerance.
-
-This extension is marked as incubating so it might be subject to change.
-The plan is to standardize it and to include it in Jakarta Validation in the future.
-
-The example below shows how to base your validators on `HibernateConstraintValidator`:
+To access Hibernate Validator-specific services, such as temporal validation tolerance, call
+`initializationContext.unwrap(HibernateConstraintValidatorInitializationContext.class)`.
 
 [[example-constraint-validator-hibernateconstraintvalidator]]
-.Using the `HibernateConstraintValidator` contract
+.Using the constraint validator initialization context
 ====
 [source, java, indent=0]
 ----
@@ -212,10 +203,9 @@ include::{sourcedir}/org/hibernate/validator/referenceguide/chapter06/MyFutureVa
 ----
 ====
 
-[WARNING]
-====
-You should only implement one of the `initialize()` methods. Be aware that both are called when initializing the validator.
-====
+The overload accepting `HibernateConstraintValidatorInitializationContext` is deprecated.
+For existing `HibernateConstraintValidator` implementations, the inherited Jakarta overload still calls
+the Hibernate-specific overload followed by `initialize(Annotation)`.
 
 [[constraint-validator-payload]]
 ===== Passing a payload to the constraint validator
@@ -292,8 +282,7 @@ call. This can be used to cache and reuse elements required to construct a const
 internally, this mechanism is used by the pattern constraint validator to reuse the `java.util.regex.Pattern` instances
 when multiple constraints rely on the same pattern string and flags.
 
-This shared data is accessible through the `HibernateConstraintValidator` extension,
-more specifically through the `HibernateConstraintValidatorInitializationContext#getSharedData(..)` methods.
+This shared data is accessible through the `HibernateConstraintValidatorInitializationContext#getSharedData(..)` methods.
 The first overloaded variant is `getSharedData(Class<C>)`, which is intended to be used when the shared data is
 provided during the Hibernate Validator factory configuration.
 
@@ -315,7 +304,7 @@ Once you have set the constraint validator initialization shared data, it can be
 ----
 include::{sourcedir}/org/hibernate/validator/referenceguide/chapter06/constraintvalidatorshareddata/ZipCodeValidator.java[tags=include]
 ----
-<1> Implement the Hibernate Validator `HibernateConstraintValidator` extension to have access to the initialization context.
+<1> Unwrap the initialization context to access Hibernate Validator-specific services.
 <2> Retrieve the shared data from the initialization context.
 <3> Perform some actions with the shared data instance.
 ====
@@ -331,7 +320,7 @@ and is not defined at the time of configuring the validator factory.
 ----
 include::{sourcedir}/org/hibernate/validator/referenceguide/chapter06/constraintvalidatorshareddata/ParsableDateTimeFormatValidator.java[tags=include]
 ----
-<1> Implement the Hibernate Validator `HibernateConstraintValidator` extension to have access to the initialization context.
+<1> Unwrap the initialization context to access Hibernate Validator-specific services.
 <2> Retrieve the shared data from the initialization context, providing the supplier that will be executed
 if the `DateTimeFormatterCache` is not yet available in the current initialization context.
 <3> Perform some actions with the shared data instance.

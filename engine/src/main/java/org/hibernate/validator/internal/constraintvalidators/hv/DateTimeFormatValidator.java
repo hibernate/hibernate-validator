@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
 import org.hibernate.validator.constraints.DateTimeFormat;
@@ -31,7 +32,8 @@ public class DateTimeFormatValidator implements HibernateConstraintValidator<Dat
 
 	@Override
 	public void initialize(ConstraintDescriptor<DateTimeFormat> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
+			ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		DateTimeFormat annotation = constraintDescriptor.getAnnotation();
 		String pattern = annotation.pattern();
 		boolean lenient = annotation.lenient();

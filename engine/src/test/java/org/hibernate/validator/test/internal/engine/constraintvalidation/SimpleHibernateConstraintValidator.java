@@ -11,16 +11,23 @@ import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator
 public class SimpleHibernateConstraintValidator implements HibernateConstraintValidator<SimpleHibernateConstraintValidatorConstraint, String> {
 
 	private Duration duration;
+	private String message;
 
 	@Override
+	@Deprecated(since = "10.0")
 	public void initialize(ConstraintDescriptor<SimpleHibernateConstraintValidatorConstraint> constraintDescriptor,
 			HibernateConstraintValidatorInitializationContext initializationContext) {
 		duration = initializationContext.getTemporalValidationTolerance();
 	}
 
 	@Override
+	public void initialize(SimpleHibernateConstraintValidatorConstraint annotation) {
+		message = duration.toString();
+	}
+
+	@Override
 	public boolean isValid(String value, ConstraintValidatorContext context) {
-		context.buildConstraintViolationWithTemplate( duration.toString() ).addConstraintViolation().disableDefaultConstraintViolation();
+		context.buildConstraintViolationWithTemplate( message ).addConstraintViolation().disableDefaultConstraintViolation();
 		return false;
 	}
 }

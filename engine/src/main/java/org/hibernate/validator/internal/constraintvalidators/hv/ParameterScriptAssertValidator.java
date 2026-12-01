@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.constraintvalidation.SupportedValidationTarget;
 import jakarta.validation.constraintvalidation.ValidationTarget;
 import jakarta.validation.metadata.ConstraintDescriptor;
@@ -29,7 +30,8 @@ import org.hibernate.validator.messageinterpolation.MessageParameterEscaping;
 public class ParameterScriptAssertValidator extends AbstractScriptAssertValidator<ParameterScriptAssert, Object[]> {
 
 	@Override
-	public void initialize(ConstraintDescriptor<ParameterScriptAssert> constraintDescriptor, HibernateConstraintValidatorInitializationContext initializationContext) {
+	public void initialize(ConstraintDescriptor<ParameterScriptAssert> constraintDescriptor, ConstraintValidatorInitializationContext context) {
+		HibernateConstraintValidatorInitializationContext initializationContext = context.unwrap( HibernateConstraintValidatorInitializationContext.class );
 		ParameterScriptAssert constraintAnnotation = constraintDescriptor.getAnnotation();
 		validateParameters( constraintAnnotation );
 		initialize( constraintAnnotation.lang(), constraintAnnotation.script(), initializationContext );

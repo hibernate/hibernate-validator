@@ -5,15 +5,14 @@ package org.hibernate.validator.referenceguide.chapter06;
 import java.time.Clock;
 import java.time.Instant;
 
+import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorInitializationContext;
 import jakarta.validation.metadata.ConstraintDescriptor;
-
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator;
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 
 @SuppressWarnings("unused")
 //tag::include[]
-public class MyFutureValidator implements HibernateConstraintValidator<MyFuture, Instant> {
+public class MyFutureValidator implements ConstraintValidator<MyFuture, Instant> {
 
 	private Clock clock;
 
@@ -21,7 +20,7 @@ public class MyFutureValidator implements HibernateConstraintValidator<MyFuture,
 
 	@Override
 	public void initialize(ConstraintDescriptor<MyFuture> constraintDescriptor,
-			HibernateConstraintValidatorInitializationContext initializationContext) {
+			ConstraintValidatorInitializationContext initializationContext) {
 		this.orPresent = constraintDescriptor.getAnnotation().orPresent();
 		this.clock = initializationContext.getClockProvider().getClock();
 	}
