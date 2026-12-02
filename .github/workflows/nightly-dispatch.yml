@@ -28,7 +28,7 @@ jobs:
           BRANCH: ${{ matrix.branch }}
         run: |
           printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          if ! run_url=$(gh workflow run nightly-build.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
+          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
             printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
             printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
             exit 1
@@ -37,6 +37,6 @@ jobs:
           if [[ -n "$run_url" ]]; then
             printf '**Queued.** [Open build run](%s)\n' "$run_url"
           else
-            printf '**Queued.** [Open Nightly Build history](%s/%s/actions/workflows/nightly-build.yml)\n' \
+            printf '**Queued.** [Open Nightly Build history](%s/%s/actions/workflows/nightly.yml)\n' \
                 "$GITHUB_SERVER_URL" "$REPOSITORY"
           fi | tee -a "$GITHUB_STEP_SUMMARY"
