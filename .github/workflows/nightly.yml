@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Red Hat Inc. and Hibernate Authors
+
+# Nightly CI: runs additional test environments and builds the documentation PDF.
+# Uses the same reusable workflow as ci.yml for the build + test pattern.
+
+name: Nightly
+run-name: Nightly (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+
+permissions: { }
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      matrix-json: >-
+        [
+          { "name": "Validation TCK - in-container", "java-test-version": 8,
+            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer",
+            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+          { "name": "Validation TCK - in-container", "java-test-version": 11,
+            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer",
+            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+          { "name": "Documentation PDF", "full-build": true, "maven-args": "-Pdocumentation-pdf -DskipTests" }
+        ]
