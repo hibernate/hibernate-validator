@@ -226,6 +226,28 @@
             </build>
         </profile>
         <profile>
+            <id>incontainer</id>
+            <activation>
+                <property>
+                    <name>incontainer</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <dependencies>
+                <!--
+                    wildfly-arquillian 5.1.0.Beta9 requires jboss-logging 3.6.x
+                    this is fine though as we've already compiled validator classes
+                    and generated the loggers at this point with the default version (3.4)
+                 -->
+                <dependency>
+                    <groupId>org.jboss.logging</groupId>
+                    <artifactId>jboss-logging</artifactId>
+                    <version>3.6.3.Final</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
             <id>incontainer-debug</id>
             <activation>
                 <property>
