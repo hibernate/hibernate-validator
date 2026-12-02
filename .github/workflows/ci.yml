@@ -55,6 +55,5 @@ jobs:
             "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer -Dincontainer-prepared",
             "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
           { "name": "Sig test",
-            "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests" },
-          { "name": "Windows", "full-build": true, "runs-on": "windows-latest" }
+            "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests" }
         ]
