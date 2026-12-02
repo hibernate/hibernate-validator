@@ -228,7 +228,7 @@ jobs:
             fi
           fi
           read -ra _a <<< "$MAVEN_ARGS_MATRIX"; mvn_args+=("${_a[@]}")
-          ./mvnw "${mvn_args[@]}" clean verify \
+          ./mvnw "${mvn_args[@]}" clean install \
               -Dsurefire.environment="$SUREFIRE_ENV"
         env:
           MAVEN_ARGS_MATRIX: ${{ matrix.maven-args }}
