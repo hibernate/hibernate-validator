@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Red Hat Inc. and Hibernate Authors
+
+# Build and test pushes and pull requests using the reusable build workflow.
+
+name: CI
+
+on:
+  push:
+    branches:
+      # Pattern order matters: the last matching inclusion/exclusion wins
+      - '**'
+      - '!4.*'
+      - '!5.*'
+      - '!6.*'
+      - '6.2'
+      - '!7.*'
+      - '!8.*'
+      - '!9.*'
+      - '!main'
+      - '!dependabot/**'
+    tags:
+      - '**'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      # Pattern order matters: the last matching inclusion/exclusion wins
+      - '**'
+      - '!4.*'
+      - '!5.*'
+      - '!6.*'
+      - '6.2'
+      - '!7.*'
+      - '!8.*'
+      - '!9.*'
+      - '!main'
+      # Ignore dependabot PRs that are not just about build dependencies;
+      # we'll reject such dependant PRs and send a PR ourselves.
+      - '!dependabot/**'
+      - 'dependabot/maven/build-dependencies-**'
+
+concurrency:
+  group: "workflow = ${{ github.workflow }}, ref = ${{ github.event.ref }}, pr = ${{ github.event.pull_request.id }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'hibernate/hibernate-validator' }}
+
+permissions: { }
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      matrix-json: >-
+        [
+          { "name": "JDK", "java-test-version": 8 },
+          { "name": "JDK", "java-test-version": 11 },
+          { "name": "Sig test",
+            "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests",
+            "maven-java-version": 8 }
+        ]
