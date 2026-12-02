@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright Red Hat Inc. and Hibernate Authors
 
-# The main CI of Hibernate Validator is https://ci.hibernate.org/job/hibernate-validator/.
-# However, Hibernate Validator builds run on GitHub actions regularly
-# to build on Windows
-# and check that both the Linux and Windows workflows still work
-# and can be used in GitHub forks.
-# See https://docs.github.com/en/actions
-# for more information about GitHub actions.
+# Main CI pipeline for push and pull request builds.
+# Delegates to the reusable build.yml workflow, which:
+# 1. Compiles sources, runs standalone tests, and builds docs (initial build)
+# 2. Runs static checks in parallel (checkstyle, jqassistant, enforcer, etc.)
+# 3. Runs the test matrix (Validation TCK - in-container, sig test, Windows)
+# 4. Prepares a Sonar coverage bundle from all test results
 
-name: GH Actions CI
+name: CI
 
 on:
   push:
@@ -35,107 +34,32 @@ on:
       - '!7.*'
       - '!8.*'
       # Ignore dependabot PRs that are not just about build dependencies;
-      # we'll reject such dependant PRs and send a PR ourselves.
+      # we'll reject such dependabot PRs and send a PR ourselves.
       - '!dependabot/**'
       - 'dependabot/maven/build-dependencies-**'
+      - 'dependabot/github_actions/workflow-actions-**'
 
 concurrency:
   group: "workflow = ${{ github.workflow }}, ref = ${{ github.event.ref }}, pr = ${{ github.event.pull_request.id }}"
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'hibernate/hibernate-validator' }}
 
-defaults:
-  run:
-    shell: bash
-
-env:
-  MAVEN_ARGS: "-e -B --settings .github/mvn-settings.xml --fail-at-end -Pci-build --no-transfer-progress"
-  TESTCONTAINERS_REUSE_ENABLE: true
+permissions: { }
 
 jobs:
   build:
-    name: ${{matrix.os.name}}
-    runs-on: ${{ matrix.os.runs-on }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - {
-            name: "Linux JDK 21",
-            runs-on: 'ubuntu-latest',
-            java: {
-              version: 21
-            },
-            maven: {
-              args: ''
-            }
-          }
-          - {
-            name: "Windows JDK 21",
-            runs-on: 'windows-latest',
-            java: {
-              version: 21
-            },
-            maven: {
-              args: ''
-            }
-          }
-    steps:
-      - name: Support longpaths on Windows
-        if: "startsWith(matrix.os.runs-on, 'windows')"
-        run: git config --global core.longpaths true
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # 4.2.2
-        with:
-          persist-credentials: false
-      - name: Set up Java ${{ matrix.os.java.version }}
-        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # 4.7.1
-        with:
-          java-version: ${{ matrix.os.java.version }}
-          distribution: temurin
-      # https://github.com/actions/cache/blob/main/examples.md#java---maven
-      - name: Cache local Maven repository
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # 4.2.3
-        with:
-          path: ~/.m2/repository
-          # use a different key than workflows running in trusted mode
-          key: ${{ github.event_name == 'push' && 'trusted' || 'untrusted' }}-${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            ${{ github.event_name == 'push' && 'trusted' || 'untrusted' }}-${{ runner.os }}-maven-
-      - name: Set up Maven
-        run: ./mvnw -v
-
-      - name: Build code and run tests and basic checks (Standalone)
-        run: |
-          ./mvnw $MAVEN_ARGS ${{ matrix.os.maven.args }} clean install \
-          -Pjqassistant -Pdist
-        env:
-          DEVELOCITY_ACCESS_KEY: "${{ secrets.DEVELOCITY_ACCESS_KEY || '' }}"
-          DEVELOCITY_BASE_URL: "${{ env.DEVELOCITY_BASE_URL || 'https://develocity.commonhaus.dev' }}"
-      # For jobs running on 'pull_request', upload build scan data.
-      # The actual publishing must be done in a separate job (see ci-report.yml).
-      # We don't write to the remote cache as that would be unsafe.
-      - name: Upload GitHub Actions artifact for the Develocity build scan
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # 4.6.2
-        if: "${{ github.event_name == 'pull_request' && !cancelled() }}"
-        with:
-          name: build-scan-data-standalone-${{ matrix.os.name }}
-          path: ~/.m2/.develocity/build-scan-data
-
-      - name: Run TCK tests in container mode
-        run: |
-          ./mvnw $MAVEN_ARGS ${{ matrix.os.maven.args }} clean verify \
-          -Pjqassistant -Pskip-checks \
-          -am -pl :hibernate-validator-tck-runner \
-          -Dincontainer -Dincontainer-prepared
-        env:
-          DEVELOCITY_ACCESS_KEY: "${{ secrets.DEVELOCITY_ACCESS_KEY || '' }}"
-          DEVELOCITY_BASE_URL: "${{ env.DEVELOCITY_BASE_URL || 'https://develocity.commonhaus.dev' }}"
-
-      - name: Upload GitHub Actions artifact for the Develocity build scan
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # 4.6.2
-        if: "${{ github.event_name == 'pull_request' && !cancelled() }}"
-        with:
-          name: build-scan-data-incontainer-${{ matrix.os.name }}
-          path: ~/.m2/.develocity/build-scan-data
-
-      - name: Omit produced artifacts from build cache
-        run: rm -r ~/.m2/repository/org/hibernate/validator
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      run-sonar: true
+      matrix-json: >-
+        [
+          { "name": "Validation TCK - in-container",
+            "maven-args": "-am -pl :hibernate-validator-tck-runner -Dincontainer -Dincontainer-prepared",
+            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+          { "name": "Sig test", "coverage": false,
+            "maven-args": "-pl :hibernate-validator-build-enforcer,:hibernate-validator-build-config,:hibernate-validator-tck-runner -Psigtest -DskipTests -Dno-build-cache" },
+          { "name": "Windows", "full-build": true, "coverage": false, "runs-on": "windows-latest" }
+        ]
+    secrets: inherit
