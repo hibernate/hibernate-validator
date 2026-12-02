@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Red Hat Inc. and Hibernate Authors
+
+# Nightly CI: runs additional environments that are too expensive for every push/PR,
+# plus a reproducible build check for this branch.
+# Uses the same reusable workflow as ci.yml for the build + test pattern.
+
+name: Nightly
+run-name: Nightly (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+
+permissions: { }
+
+jobs:
+  reproducible-build-check:
+    uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
+    permissions:
+      contents: read
+
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      matrix-json: >-
+        [
+          { "name": "JDK", "java-test-version": 17 },
+          { "name": "JDK", "java-test-version": 21 },
+          { "name": "JDK", "java-test-version": 26,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "Strict JAXP", "full-build": true, "coverage": false, "jaxp-strict": true,
+            "maven-args": "-Djava-version.test.release=23 -Dscan=false -Dno-build-cache" },
+          { "name": "Documentation PDF", "full-build": true, "coverage": false,
+            "maven-args": "-Pdocumentation-pdf -DskipTests" }
+        ]
+    secrets: inherit
