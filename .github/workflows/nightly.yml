@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Red Hat Inc. and Hibernate Authors
+
+# Nightly CI: runs additional test environments and builds the documentation PDF.
+# Uses the same reusable workflow as ci.yml for the build + test pattern.
+
+name: Nightly
+run-name: Nightly (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+
+permissions: { }
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      matrix-json: >-
+        [
+          { "name": "JDK", "java-test-version": 21,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "JDK", "java-test-version": 22,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "JDK", "java-test-version": 23,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "JDK", "java-test-version": 24,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "JDK", "java-test-version": 25,
+            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
+          { "name": "Documentation PDF", "full-build": true, "maven-args": "-Pdocumentation-pdf -DskipTests" }
+        ]

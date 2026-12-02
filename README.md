@@ -77,9 +77,7 @@ There are more build options available as well. For more information refer to [C
 
 ## Continuous Integration
 
-The official Continuous Integration service for the project is hosted on [ci.hibernate.org](http://ci.hibernate.org/view/Validator/).
-
-We provide a `.travis.yml` file so that you can enable CI for your GitHub fork by enabling the build in [your Travis CI account](https://travis-ci.org/).
+Continuous integration runs on GitHub Actions. See the [CI workflow](https://github.com/hibernate/hibernate-validator/actions/workflows/ci.yml?query=branch%3A8.0) and [nightly workflow](https://github.com/hibernate/hibernate-validator/actions/workflows/nightly.yml?query=branch%3A8.0).
 
 ## Hibernate Validator URLs
 
@@ -88,4 +86,4 @@ We provide a `.travis.yml` file so that you can enable CI for your GitHub fork b
 * [Downloads](http://hibernate.org/validator/downloads/)
 * [Mailing Lists](http://hibernate.org/community/)
 * [Issue Tracking](https://hibernate.atlassian.net/browse/HV)
-* [Continuous Integration](http://ci.hibernate.org/view/Validator/) | [![Build Status](https://ci.hibernate.org/view/Validator/job/hibernate-validator/job/main/badge/icon)](https://ci.hibernate.org/view/Validator/job/hibernate-validator/job/main/)
+* [Continuous Integration](https://github.com/hibernate/hibernate-validator/actions/workflows/ci.yml?query=branch%3A8.0)
