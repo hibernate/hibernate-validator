@@ -24,11 +24,13 @@ import jakarta.validation.ValidatorFactory;
 public class PreconfiguredValidatorsValidatorFactory implements ValidatorFactory {
 	private final Map<Class<? extends ConstraintValidator>, ConstraintValidator<?, ?>> defaultValidators;
 	private final ValidatorFactory delegated;
+	private final ValidatorFactory defaultValidationFactory;
 
 	private PreconfiguredValidatorsValidatorFactory(Builder builder) {
 		this.defaultValidators = builder.defaultValidators;
 
-		ValidatorFactory defaultValidationFactory = Validation.buildDefaultValidatorFactory();
+		this.defaultValidationFactory = Validation.buildDefaultValidatorFactory();
+
 		ConstraintValidatorFactory wrappedConstraintValidatorFactory = PreconfiguredConstraintValidatorFactory.builder()
 				.delegated( defaultValidationFactory.getConstraintValidatorFactory() )
 				.defaultValidators( this.defaultValidators ).build();
@@ -85,7 +87,12 @@ public class PreconfiguredValidatorsValidatorFactory implements ValidatorFactory
 
 	@Override
 	public void close() {
-		delegated.close();
+		try {
+			delegated.close();
+		}
+		finally {
+			defaultValidationFactory.close();
+		}
 	}
 
 	public static class Builder {
