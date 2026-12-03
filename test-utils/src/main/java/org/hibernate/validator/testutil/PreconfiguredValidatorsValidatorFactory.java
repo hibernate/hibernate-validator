@@ -32,8 +32,7 @@ public class PreconfiguredValidatorsValidatorFactory implements ValidatorFactory
 	}
 
 	private PreconfiguredValidatorsValidatorFactory(Builder builder, ValidatorFactory defaultValidationFactory, Configuration<?> configuration) {
-
-		this.defaultValidators = builder.defaultValidators;
+		this.defaultValidators = Map.<Class<? extends ConstraintValidator>, ConstraintValidator<?, ?>>copyOf( builder.defaultValidators );
 		this.defaultValidationFactory = defaultValidationFactory;
 
 		ConstraintValidatorFactory wrapped = PreconfiguredConstraintValidatorFactory.builder()
