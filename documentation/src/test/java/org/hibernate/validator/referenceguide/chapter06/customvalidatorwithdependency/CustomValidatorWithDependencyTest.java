@@ -34,17 +34,18 @@ public class CustomValidatorWithDependencyTest {
 
 		replay( zipCodeValidator );
 
-		ValidatorFactory validatorFactory = PreconfiguredValidatorsValidatorFactory.builder()
+		try ( ValidatorFactory validatorFactory = PreconfiguredValidatorsValidatorFactory.builder()
 				.defaultValidators( Map.of( ZipCodeValidator.class, zipCodeValidator ) )
-				.build();
+				.build() ) {
 
-		Validator validator = validatorFactory.getValidator();
+			Validator validator = validatorFactory.getValidator();
 
-		Person person = new Person( "1234" );
+			Person person = new Person( "1234" );
 
-		Set<ConstraintViolation<Person>> constraintViolations = validator.validate( person );
+			Set<ConstraintViolation<Person>> constraintViolations = validator.validate( person );
 
-		assertEquals( 0, constraintViolations.size() );
+			assertEquals( 0, constraintViolations.size() );
+		}
 
 		verify( zipCodeValidator );
 	}

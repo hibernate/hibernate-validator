@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import jakarta.validation.ClockProvider;
+import jakarta.validation.Configuration;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.MessageInterpolator;
@@ -27,18 +28,22 @@ public class PreconfiguredValidatorsValidatorFactory implements ValidatorFactory
 	private final ValidatorFactory defaultValidationFactory;
 
 	private PreconfiguredValidatorsValidatorFactory(Builder builder) {
+		this( builder, Validation.buildDefaultValidatorFactory(), Validation.byDefaultProvider().configure() );
+	}
+
+	private PreconfiguredValidatorsValidatorFactory(Builder builder, ValidatorFactory defaultValidationFactory, Configuration<?> configuration) {
+
 		this.defaultValidators = builder.defaultValidators;
+		this.defaultValidationFactory = defaultValidationFactory;
 
-		this.defaultValidationFactory = Validation.buildDefaultValidatorFactory();
-
-		ConstraintValidatorFactory wrappedConstraintValidatorFactory = PreconfiguredConstraintValidatorFactory.builder()
+		ConstraintValidatorFactory wrapped = PreconfiguredConstraintValidatorFactory.builder()
 				.delegated( defaultValidationFactory.getConstraintValidatorFactory() )
-				.defaultValidators( this.defaultValidators ).build();
+				.defaultValidators( builder.defaultValidators )
+				.build();
 
-		this.delegated = Validation.byDefaultProvider().configure()
-				.constraintValidatorFactory( wrappedConstraintValidatorFactory )
+		this.delegated = configuration
+				.constraintValidatorFactory( wrapped )
 				.buildValidatorFactory();
-
 	}
 
 	public static Builder builder() {
@@ -110,6 +115,13 @@ public class PreconfiguredValidatorsValidatorFactory implements ValidatorFactory
 
 		public PreconfiguredValidatorsValidatorFactory build() {
 			return new PreconfiguredValidatorsValidatorFactory( this );
+		}
+
+		/**
+		 * For testing purposes only.
+		 */
+		PreconfiguredValidatorsValidatorFactory build(ValidatorFactory defaultFactory, Configuration<?> configuration) {
+			return new PreconfiguredValidatorsValidatorFactory( this, defaultFactory, configuration );
 		}
 	}
 }
