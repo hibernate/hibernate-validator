@@ -490,6 +490,10 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 		valueContext.setCurrentGroup( defaultSequenceMember.getDefiningClass() );
 
+		if ( metaConstraints.isEmpty() ) {
+			return true;
+		}
+
 		BeanValueContext.ValueState<Object> originalValueState = valueContext.getCurrentValueState();
 		valueContext.appendEmptyNode();
 
@@ -535,6 +539,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 	private boolean validateMetaConstraints(BaseBeanValidationContext<?> validationContext, ValueContext<?, Object> valueContext, Object parent,
 			List<MetaConstraint<?>> constraints) {
+		if ( constraints.isEmpty() ) {
+			return true;
+		}
 		boolean validationSuccessful = true;
 		BeanValueContext.ValueState<Object> originalValueState = valueContext.getCurrentValueState();
 		valueContext.appendEmptyNode();
@@ -577,6 +584,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	 */
 	private void validateCascadedConstraints(BaseBeanValidationContext<?> validationContext, ValueContext<?, Object> valueContext) {
 		Validatable validatable = valueContext.getCurrentValidatable();
+		if ( !validatable.hasCascadables() ) {
+			return;
+		}
 		BeanValueContext.ValueState<Object> originalValueState = valueContext.getCurrentValueState();
 
 		for ( Cascadable cascadable : validatable.getCascadables() ) {
@@ -662,12 +672,16 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		private final BaseBeanValidationContext<?> validationContext;
 		private final ValueContext<?, ?> valueContext;
 		private final ContainerCascadingMetaData cascadingMetaData;
+		private final Class<?> currentGroup;
 		private final BeanValueContext<?, Object> cascadedValueContext;
+		private ValidationOrder validationOrder;
 
 		public CascadingValueReceiver(BaseBeanValidationContext<?> validationContext, ValueContext<?, ?> valueContext, ContainerCascadingMetaData cascadingMetaData) {
 			this.validationContext = validationContext;
 			this.valueContext = valueContext;
 			this.cascadingMetaData = cascadingMetaData;
+			// Every sibling emitted by this extractor has the same incoming group and conversion.
+			this.currentGroup = cascadingMetaData.convertGroup( valueContext.getCurrentGroup() );
 			this.cascadedValueContext = ValueContexts.getLocalExecutionContextForBean(
 					valueContext,
 					validatorScopedContext.getParameterNameProvider(),
@@ -713,21 +727,15 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		private void doValidate(Object value, String nodeName) {
-			// We need to convert the group before checking if the bean was processed or not
-			// as group defines the processed status.
-			Class<?> originalGroup = valueContext.getCurrentGroup();
-			Class<?> currentGroup = cascadingMetaData.convertGroup( originalGroup );
-
 			if ( value == null
 					|| validationContext.isBeanAlreadyValidated( value, currentGroup, valueContext )
 					|| shouldFailFast( validationContext ) ) {
 				return;
 			}
 
-			// expand the group only if was created by group conversion;
-			// otherwise we're looping through the right validation order
-			// already and need only to pass the current element
-			ValidationOrder validationOrder = validationOrderGenerator.getValidationOrder( currentGroup, currentGroup != originalGroup );
+			if ( validationOrder == null ) {
+				validationOrder = validationOrderGenerator.getValidationOrder( currentGroup, currentGroup != valueContext.getCurrentGroup() );
+			}
 
 			BeanValueContext<?, Object> cascadedValueContext = resetCascadedValueContext( value );
 
@@ -740,8 +748,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 				validateInContext( validationContext, cascadedValueContext, validationOrder );
 			}
 
-			// Cascade validation to container elements if we are dealing with a container element
-			if ( cascadingMetaData.hasContainerElementsMarkedForCascading() ) {
+			// A cascaded element can itself be a leaf in the container metadata.
+			if ( cascadingMetaData.hasContainerElementsMarkedForCascading() && !cascadingMetaData.getContainerElementTypesCascadingMetaData().isEmpty() ) {
 				if ( cascadingMetaData.getTypeParameter() != null ) {
 					cascadedValueContext.setTypeParameter( cascadingMetaData.getDeclaredContainerClass(), cascadingMetaData.getDeclaredTypeParameterIndex() );
 				}
