@@ -26,7 +26,6 @@ import jakarta.validation.groups.Default;
 import jakarta.validation.metadata.BeanDescriptor;
 import jakarta.validation.valueextraction.ValueExtractor;
 
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorManager;
 import org.hibernate.validator.internal.engine.groups.Group;
 import org.hibernate.validator.internal.engine.groups.GroupWithInheritance;
@@ -89,11 +88,6 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	private final transient ValidationOrderGenerator validationOrderGenerator;
 
 	/**
-	 * Reference to shared {@code ConstraintValidatorFactory}.
-	 */
-	private final ConstraintValidatorFactory constraintValidatorFactory;
-
-	/**
 	 * {@link TraversableResolver} as passed to the constructor of this instance.
 	 * Never use it directly, always use {@link TraversableResolvers#wrapWithCachingForSingleValidation(TraversableResolver, boolean)} to retrieved the single threaded caching wrapper.
 	 */
@@ -105,11 +99,6 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	 */
 	private final BeanMetaDataManager beanMetaDataManager;
 
-	/**
-	 * Manages the life cycle of constraint validator instances
-	 */
-	private final ConstraintValidatorManager constraintValidatorManager;
-
 	private final ValueExtractorManager valueExtractorManager;
 
 	/**
@@ -117,26 +106,17 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	 */
 	private final ValidatorScopedContext validatorScopedContext;
 
-	/**
-	 * The constraint initialization context is stored at this level to prevent creating a new instance each time we
-	 * initialize a new constraint validator as, for now, it only contains Validator scoped objects.
-	 */
-	private final HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext;
-
 	public ValidatorImpl(ConstraintValidatorFactory constraintValidatorFactory,
 			BeanMetaDataManager beanMetaDataManager,
 			ValueExtractorManager valueExtractorManager,
 			ConstraintValidatorManager constraintValidatorManager,
 			ValidationOrderGenerator validationOrderGenerator,
 			ValidatorFactoryScopedContext validatorFactoryScopedContext) {
-		this.constraintValidatorFactory = constraintValidatorFactory;
 		this.beanMetaDataManager = beanMetaDataManager;
 		this.valueExtractorManager = valueExtractorManager;
-		this.constraintValidatorManager = constraintValidatorManager;
 		this.validationOrderGenerator = validationOrderGenerator;
-		this.validatorScopedContext = new ValidatorScopedContext( validatorFactoryScopedContext );
+		this.validatorScopedContext = new ValidatorScopedContext( validatorFactoryScopedContext, constraintValidatorManager, constraintValidatorFactory );
 		this.traversableResolver = validatorFactoryScopedContext.getTraversableResolver();
-		this.constraintValidatorInitializationContext = validatorFactoryScopedContext.getConstraintValidatorInitializationContext();
 	}
 
 	@Override
@@ -320,11 +300,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 	private ValidationContextBuilder getValidationContextBuilder() {
 		return new ValidationContextBuilder(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
-				TraversableResolvers.wrapWithCachingForSingleValidation( traversableResolver, validatorScopedContext.isTraversableResolverResultCacheEnabled() ),
-				constraintValidatorInitializationContext
+				TraversableResolvers.wrapWithCachingForSingleValidation( traversableResolver, validatorScopedContext.isTraversableResolverResultCacheEnabled() )
 		);
 	}
 

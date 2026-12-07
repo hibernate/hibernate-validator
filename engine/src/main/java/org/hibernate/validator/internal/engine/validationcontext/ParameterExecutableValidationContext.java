@@ -5,16 +5,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Path;
 import jakarta.validation.TraversableResolver;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorContextImpl;
-import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorManager;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintViolationCreationContext;
 import org.hibernate.validator.internal.engine.path.MutablePath;
 import org.hibernate.validator.internal.engine.valuecontext.ValueContext;
@@ -47,11 +44,8 @@ public class ParameterExecutableValidationContext<T> extends AbstractValidationC
 	private final Optional<ExecutableMetaData> executableMetaData;
 
 	ParameterExecutableValidationContext(
-			ConstraintValidatorManager constraintValidatorManager,
-			ConstraintValidatorFactory constraintValidatorFactory,
 			ValidatorScopedContext validatorScopedContext,
 			TraversableResolver traversableResolver,
-			HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext,
 			T rootBean,
 			Class<T> rootBeanClass,
 			BeanMetaData<T> rootBeanMetaData,
@@ -59,10 +53,7 @@ public class ParameterExecutableValidationContext<T> extends AbstractValidationC
 			Optional<ExecutableMetaData> executableMetaData,
 			Object[] executableParameters
 	) {
-		super( constraintValidatorManager, constraintValidatorFactory, validatorScopedContext, traversableResolver,
-				constraintValidatorInitializationContext, rootBean, rootBeanClass, rootBeanMetaData,
-				isProcessedBeansTrackingEnabled( executableMetaData )
-		);
+		super( validatorScopedContext, traversableResolver, rootBean, rootBeanClass, rootBeanMetaData, isProcessedBeansTrackingEnabled( executableMetaData ) );
 		this.executable = executable;
 		this.executableMetaData = executableMetaData;
 		this.executableParameters = executableParameters;
