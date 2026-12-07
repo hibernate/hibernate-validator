@@ -1,7 +1,6 @@
 package org.hibernate.validator.internal.metadata.aggregated;
 
 import java.lang.reflect.Executable;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -71,11 +70,11 @@ public interface BeanMetaData<T> extends Validatable {
 	List<Class<?>> getDefaultGroupSequence(T beanState);
 
 	/**
-	 * Returns an iterator over the default validation group sequence as configured through {@code @GroupSequence}/{@code @DefaultGroupSequenceProvider}.
+	 * Returns the expanded default validation group sequence as configured through {@code @GroupSequence}/{@code @DefaultGroupSequenceProvider}.
 	 * If this bean type does not re-declare the default validation group sequence,
-	 * {@link org.hibernate.validator.internal.engine.groups.ValidationOrder#DEFAULT_SEQUENCE} will be returned.
+	 * {@link Sequence#DEFAULT} will be returned.
 	 */
-	Iterator<Sequence> getDefaultValidationSequence(T beanState);
+	Sequence getDefaultValidationSequence(T beanState);
 
 	/**
 	 * @return {@code true} if the entity redefines the default group sequence, {@code false} otherwise.

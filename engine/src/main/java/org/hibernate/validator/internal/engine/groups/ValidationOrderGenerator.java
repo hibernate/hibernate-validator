@@ -24,6 +24,8 @@ public class ValidationOrderGenerator {
 
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 
+	private static final Class<?>[] DEFAULT_INHERITED_GROUPS = Default.class.getInterfaces();
+
 	private final ConcurrentMap<Class<?>, Sequence> resolvedSequences = new ConcurrentHashMap<Class<?>, Sequence>();
 
 	/**
@@ -37,7 +39,7 @@ public class ValidationOrderGenerator {
 	 * @return a {@link ValidationOrder} for the given validation group
 	 */
 	public ValidationOrder getValidationOrder(Class<?> group, boolean expand) {
-		if ( Default.class.equals( group ) ) {
+		if ( group == Default.class ) {
 			return ValidationOrder.DEFAULT_GROUP;
 		}
 
@@ -45,9 +47,7 @@ public class ValidationOrderGenerator {
 			return getValidationOrder( Collections.<Class<?>>singletonList( group ) );
 		}
 		else {
-			DefaultValidationOrder validationOrder = new DefaultValidationOrder();
-			validationOrder.insertGroup( new Group( group ) );
-			return validationOrder;
+			return new ValidationOrder( List.of( new Group( group ) ), List.of() );
 		}
 	}
 
@@ -59,13 +59,14 @@ public class ValidationOrderGenerator {
 	 * @return an instance of {@code ValidationOrder} defining the order in which validation has to occur
 	 */
 	public ValidationOrder getValidationOrder(Collection<Class<?>> groups) {
-		if ( groups == null || groups.size() == 0 ) {
+		if ( groups == null || groups.isEmpty() ) {
 			throw LOG.getAtLeastOneGroupHasToBeSpecifiedException();
 		}
 
 		// HV-621 - if we deal with the Default group we return the default ValidationOrder. No need to
 		// process Default as other groups which saves several reflection calls (HF)
-		if ( groups.size() == 1 && groups.contains( Default.class ) ) {
+		boolean singleGroup = groups.size() == 1;
+		if ( singleGroup && groups.contains( Default.class ) ) {
 			return ValidationOrder.DEFAULT_GROUP;
 		}
 
@@ -75,28 +76,31 @@ public class ValidationOrderGenerator {
 			}
 		}
 
-		DefaultValidationOrder validationOrder = new DefaultValidationOrder();
+		List<Group> ordinaryGroups = null;
+		List<Sequence> sequences = List.of();
 		for ( Class<?> clazz : groups ) {
-			if ( Default.class.equals( clazz ) ) { // HV-621
-				validationOrder.insertGroup( Group.DEFAULT_GROUP );
-			}
-			else if ( isGroupSequence( clazz ) ) {
-				insertSequence( clazz, clazz.getAnnotation( GroupSequence.class ).value(), true, validationOrder );
+			if ( clazz != Default.class && isGroupSequence( clazz ) ) {
+				sequences = insertSequence( resolveNamedSequence( clazz ), sequences );
 			}
 			else {
-				Group group = new Group( clazz );
-				validationOrder.insertGroup( group );
-				insertInheritedGroups( clazz, validationOrder );
+				Group group = clazz == Default.class ? Group.DEFAULT_GROUP : new Group( clazz );
+				Class<?>[] inheritedGroups = clazz == Default.class ? DEFAULT_INHERITED_GROUPS : clazz.getInterfaces();
+				if ( singleGroup && inheritedGroups.length == 0 ) {
+					return new ValidationOrder( List.of( group ), List.of() );
+				}
+				if ( ordinaryGroups == null ) {
+					ordinaryGroups = new ArrayList<>( 5 );
+				}
+				insertGroup( group, ordinaryGroups );
+				insertInheritedGroups( inheritedGroups, ordinaryGroups );
 			}
 		}
 
-		return validationOrder;
+		return new ValidationOrder( ordinaryGroups == null ? List.of() : ordinaryGroups, sequences );
 	}
 
-	public ValidationOrder getDefaultValidationOrder(Class<?> clazz, List<Class<?>> defaultGroupSequence) {
-		DefaultValidationOrder validationOrder = new DefaultValidationOrder();
-		insertSequence( clazz, defaultGroupSequence.toArray( new Class<?>[defaultGroupSequence.size()] ), false, validationOrder );
-		return validationOrder;
+	public Sequence getDefaultValidationSequence(Class<?> clazz, List<Class<?>> defaultGroupSequence) {
+		return resolveExpandedSequence( clazz, defaultGroupSequence.toArray( new Class<?>[defaultGroupSequence.size()] ) );
 	}
 
 	private boolean isGroupSequence(Class<?> clazz) {
@@ -106,33 +110,56 @@ public class ValidationOrderGenerator {
 	/**
 	 * Recursively add inherited groups into the group chain.
 	 *
-	 * @param clazz the group interface
+	 * @param inheritedGroups the direct superinterfaces of the group
 	 * @param chain the group chain we are currently building
 	 */
-	private void insertInheritedGroups(Class<?> clazz, DefaultValidationOrder chain) {
-		for ( Class<?> inheritedGroup : clazz.getInterfaces() ) {
+	private void insertInheritedGroups(Class<?>[] inheritedGroups, List<Group> chain) {
+		for ( Class<?> inheritedGroup : inheritedGroups ) {
 			Group group = new Group( inheritedGroup );
-			chain.insertGroup( group );
-			insertInheritedGroups( inheritedGroup, chain );
+			insertGroup( group, chain );
+			insertInheritedGroups( inheritedGroup.getInterfaces(), chain );
 		}
 	}
 
-	private void insertSequence(Class<?> sequenceClass, Class<?>[] sequenceElements, boolean cache, DefaultValidationOrder validationOrder) {
-		Sequence sequence = cache ? resolvedSequences.get( sequenceClass ) : null;
-		if ( sequence == null ) {
-			sequence = resolveSequence( sequenceClass, sequenceElements, new ArrayList<Class<?>>() );
-			// we expand the inherited groups only after we determined whether the sequence is expandable
-			sequence.expandInheritedGroups();
+	private static void insertGroup(Group group, List<Group> groups) {
+		if ( !groups.contains( group ) ) {
+			groups.add( group );
+		}
+	}
 
-			// cache already resolved sequences
-			if ( cache ) {
-				final Sequence cachedResolvedSequence = resolvedSequences.putIfAbsent( sequenceClass, sequence );
-				if ( cachedResolvedSequence != null ) {
-					sequence = cachedResolvedSequence;
-				}
+	private static List<Sequence> insertSequence(Sequence sequence, List<Sequence> sequences) {
+		if ( sequences.isEmpty() ) {
+			return List.of( sequence );
+		}
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			// Named sequences are canonical within this generator.
+			if ( sequences.get( i ) == sequence ) {
+				return sequences;
 			}
 		}
-		validationOrder.insertSequence( sequence );
+		if ( sequences.size() == 1 ) {
+			Sequence first = sequences.get( 0 );
+			sequences = new ArrayList<>( 5 );
+			sequences.add( first );
+		}
+		sequences.add( sequence );
+		return sequences;
+	}
+
+	private Sequence resolveNamedSequence(Class<?> sequenceClass) {
+		Sequence cached = resolvedSequences.get( sequenceClass );
+		if ( cached != null ) {
+			return cached;
+		}
+		Sequence sequence = resolveExpandedSequence( sequenceClass, sequenceClass.getAnnotation( GroupSequence.class ).value() );
+		cached = resolvedSequences.putIfAbsent( sequenceClass, sequence );
+		return cached == null ? sequence : cached;
+	}
+
+	private Sequence resolveExpandedSequence(Class<?> sequenceClass, Class<?>[] sequenceElements) {
+		Sequence sequence = resolveSequence( sequenceClass, sequenceElements, new ArrayList<>() );
+		sequence.expandInheritedGroups();
+		return sequence;
 	}
 
 	private Sequence resolveSequence(Class<?> sequenceClass, Class<?>[] sequenceElements, List<Class<?>> processedSequences) {

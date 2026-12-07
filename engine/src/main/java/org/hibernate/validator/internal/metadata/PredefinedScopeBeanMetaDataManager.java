@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -289,7 +288,7 @@ public class PredefinedScopeBeanMetaDataManager implements BeanMetaDataManager {
 		}
 
 		@Override
-		public Iterator<Sequence> getDefaultValidationSequence(T beanState) {
+		public Sequence getDefaultValidationSequence(T beanState) {
 			throw new IllegalStateException( "Metadata has not been initialized for bean of type " + beanClass.getName() );
 		}
 
