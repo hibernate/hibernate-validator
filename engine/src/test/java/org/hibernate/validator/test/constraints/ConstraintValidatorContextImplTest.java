@@ -15,9 +15,8 @@ import jakarta.validation.ValidationException;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorContextImpl;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintViolationCreationContext;
 import org.hibernate.validator.internal.engine.path.MutablePath;
-import org.hibernate.validator.messageinterpolation.ExpressionLanguageFeatureLevel;
-import org.hibernate.validator.messageinterpolation.MessageParameterEscaping;
 import org.hibernate.validator.testutil.ConstraintViolationAssert.PathExpectation;
+import org.hibernate.validator.testutils.ValidatorUtil;
 
 import org.junit.jupiter.api.Test;
 
@@ -255,9 +254,7 @@ public class ConstraintValidatorContextImplTest {
 		MutablePath path = MutablePath.createRootPath();
 		path.addBeanNode();
 
-		ConstraintValidatorContextImpl context = new ConstraintValidatorContextImpl( null, null, ExpressionLanguageFeatureLevel.BEAN_PROPERTIES,
-				ExpressionLanguageFeatureLevel.NONE, MessageParameterEscaping.ESCAPE );
-		context.resetAsRegularContext( path, null );
+		ConstraintValidatorContextImpl context = ValidatorUtil.getConstraintValidatorContext( path );
 		context.disableDefaultConstraintViolation();
 		return context;
 	}

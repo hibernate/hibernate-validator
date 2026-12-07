@@ -47,11 +47,6 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 
 	/**
-	 * Caches and manages life cycle of constraint validator instances.
-	 */
-	private final ConstraintValidatorManager constraintValidatorManager;
-
-	/**
 	 * The root bean of the validation.
 	 */
 	private final T rootBean;
@@ -67,11 +62,6 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 	private final BeanMetaData<T> rootBeanMetaData;
 
 	/**
-	 * The constraint factory which should be used in this context.
-	 */
-	private final ConstraintValidatorFactory constraintValidatorFactory;
-
-	/**
 	 * Context containing all {@link Validator} level helpers and configuration properties.
 	 */
 	protected final ValidatorScopedContext validatorScopedContext;
@@ -80,11 +70,6 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 	 * Allows a Jakarta Persistence provider to decide whether a property should be validated.
 	 */
 	private final TraversableResolver traversableResolver;
-
-	/**
-	 * The constraint validator initialization context.
-	 */
-	private final HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext;
 
 	/**
 	 * Indicates if the tracking of already validated bean should be disabled.
@@ -100,21 +85,15 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 	private Set<ConstraintViolation<T>> failingConstraintViolations;
 
 	protected AbstractValidationContext(
-			ConstraintValidatorManager constraintValidatorManager,
-			ConstraintValidatorFactory constraintValidatorFactory,
 			ValidatorScopedContext validatorScopedContext,
 			TraversableResolver traversableResolver,
-			HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext,
 			T rootBean,
 			Class<T> rootBeanClass,
 			BeanMetaData<T> rootBeanMetaData,
 			boolean processedBeanTrackingEnabled
 	) {
-		this.constraintValidatorManager = constraintValidatorManager;
 		this.validatorScopedContext = validatorScopedContext;
-		this.constraintValidatorFactory = constraintValidatorFactory;
 		this.traversableResolver = traversableResolver;
-		this.constraintValidatorInitializationContext = constraintValidatorInitializationContext;
 
 		this.rootBean = rootBean;
 		this.rootBeanClass = rootBeanClass;
@@ -122,13 +101,7 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 
 		this.processedBeanTrackingEnabled = processedBeanTrackingEnabled;
 
-		this.constraintValidatorReusableContext = new ConstraintValidatorContextImpl(
-				validatorScopedContext.getClockProvider(),
-				validatorScopedContext.getConstraintValidatorPayload(),
-				validatorScopedContext.getConstraintExpressionLanguageFeatureLevel(),
-				validatorScopedContext.getCustomViolationExpressionLanguageFeatureLevel(),
-				validatorScopedContext.getMessageParameterEscaping()
-		);
+		this.constraintValidatorReusableContext = new ConstraintValidatorContextImpl( validatorScopedContext );
 	}
 
 	@Override
@@ -168,17 +141,17 @@ abstract class AbstractValidationContext<T> implements BaseBeanValidationContext
 
 	@Override
 	public ConstraintValidatorManager getConstraintValidatorManager() {
-		return constraintValidatorManager;
+		return validatorScopedContext.getConstraintValidatorManager();
 	}
 
 	@Override
 	public HibernateConstraintValidatorInitializationContext getConstraintValidatorInitializationContext() {
-		return constraintValidatorInitializationContext;
+		return validatorScopedContext.getConstraintValidatorInitializationContext();
 	}
 
 	@Override
 	public ConstraintValidatorFactory getConstraintValidatorFactory() {
-		return constraintValidatorFactory;
+		return validatorScopedContext.getConstraintValidatorFactory();
 	}
 
 	@Override

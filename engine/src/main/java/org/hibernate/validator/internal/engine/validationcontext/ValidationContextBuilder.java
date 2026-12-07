@@ -2,11 +2,8 @@ package org.hibernate.validator.internal.engine.validationcontext;
 
 import java.lang.reflect.Executable;
 
-import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.TraversableResolver;
 
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
-import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorManager;
 import org.hibernate.validator.internal.engine.path.MutablePath;
 import org.hibernate.validator.internal.metadata.aggregated.BeanMetaData;
 
@@ -18,32 +15,20 @@ import org.hibernate.validator.internal.metadata.aggregated.BeanMetaData;
  */
 public class ValidationContextBuilder {
 
-	private final ConstraintValidatorManager constraintValidatorManager;
-	private final ConstraintValidatorFactory constraintValidatorFactory;
 	private final TraversableResolver traversableResolver;
-	private final HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext;
 	private final ValidatorScopedContext validatorScopedContext;
 
 	public ValidationContextBuilder(
-			ConstraintValidatorManager constraintValidatorManager,
-			ConstraintValidatorFactory constraintValidatorFactory,
 			ValidatorScopedContext validatorScopedContext,
-			TraversableResolver traversableResolver,
-			HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext) {
-		this.constraintValidatorManager = constraintValidatorManager;
-		this.constraintValidatorFactory = constraintValidatorFactory;
+			TraversableResolver traversableResolver) {
 		this.traversableResolver = traversableResolver;
-		this.constraintValidatorInitializationContext = constraintValidatorInitializationContext;
 		this.validatorScopedContext = validatorScopedContext;
 	}
 
 	public <T> BaseBeanValidationContext<T> forValidate(Class<T> rootBeanClass, BeanMetaData<T> rootBeanMetaData, T rootBean) {
 		return new BeanValidationContext<>(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
 				traversableResolver,
-				constraintValidatorInitializationContext,
 				rootBean,
 				rootBeanClass,
 				rootBeanMetaData
@@ -52,11 +37,8 @@ public class ValidationContextBuilder {
 
 	public <T> BaseBeanValidationContext<T> forValidateProperty(Class<T> rootBeanClass, BeanMetaData<T> rootBeanMetaData, T rootBean, MutablePath propertyPath) {
 		return new PropertyValidationContext<>(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
 				traversableResolver,
-				constraintValidatorInitializationContext,
 				rootBean,
 				rootBeanClass,
 				rootBeanMetaData,
@@ -66,11 +48,8 @@ public class ValidationContextBuilder {
 
 	public <T> BaseBeanValidationContext<T> forValidateValue(Class<T> rootBeanClass, BeanMetaData<T> rootBeanMetaData, MutablePath propertyPath) {
 		return new PropertyValidationContext<>(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
 				traversableResolver,
-				constraintValidatorInitializationContext,
 				null, //root bean
 				rootBeanClass,
 				rootBeanMetaData,
@@ -85,11 +64,8 @@ public class ValidationContextBuilder {
 			Executable executable,
 			Object[] executableParameters) {
 		return new ParameterExecutableValidationContext<>(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
 				traversableResolver,
-				constraintValidatorInitializationContext,
 				rootBean,
 				rootBeanClass,
 				rootBeanMetaData,
@@ -106,11 +82,8 @@ public class ValidationContextBuilder {
 			Executable executable,
 			Object executableReturnValue) {
 		return new ReturnValueExecutableValidationContext<>(
-				constraintValidatorManager,
-				constraintValidatorFactory,
 				validatorScopedContext,
 				traversableResolver,
-				constraintValidatorInitializationContext,
 				rootBean,
 				rootBeanClass,
 				rootBeanMetaData,

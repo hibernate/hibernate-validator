@@ -3,15 +3,12 @@ package org.hibernate.validator.internal.engine.validationcontext;
 import java.lang.reflect.Executable;
 import java.util.Optional;
 
-import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Path;
 import jakarta.validation.TraversableResolver;
 import jakarta.validation.metadata.ConstraintDescriptor;
 
-import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorInitializationContext;
 import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
-import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorManager;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintViolationCreationContext;
 import org.hibernate.validator.internal.engine.valuecontext.ValueContext;
 import org.hibernate.validator.internal.metadata.aggregated.BeanMetaData;
@@ -41,11 +38,8 @@ public class ReturnValueExecutableValidationContext<T> extends AbstractValidatio
 	private final Optional<ExecutableMetaData> executableMetaData;
 
 	ReturnValueExecutableValidationContext(
-			ConstraintValidatorManager constraintValidatorManager,
-			ConstraintValidatorFactory constraintValidatorFactory,
 			ValidatorScopedContext validatorScopedContext,
 			TraversableResolver traversableResolver,
-			HibernateConstraintValidatorInitializationContext constraintValidatorInitializationContext,
 			T rootBean,
 			Class<T> rootBeanClass,
 			BeanMetaData<T> rootBeanMetaData,
@@ -53,10 +47,7 @@ public class ReturnValueExecutableValidationContext<T> extends AbstractValidatio
 			Optional<ExecutableMetaData> executableMetaData,
 			Object executableReturnValue
 	) {
-		super( constraintValidatorManager, constraintValidatorFactory, validatorScopedContext, traversableResolver,
-				constraintValidatorInitializationContext, rootBean, rootBeanClass, rootBeanMetaData,
-				isTrackingEnabled( executableMetaData )
-		);
+		super( validatorScopedContext, traversableResolver, rootBean, rootBeanClass, rootBeanMetaData, isTrackingEnabled( executableMetaData ) );
 		this.executable = executable;
 		this.executableMetaData = executableMetaData;
 		this.executableReturnValue = executableReturnValue;

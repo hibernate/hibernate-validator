@@ -17,11 +17,6 @@ import org.hibernate.validator.internal.util.stereotypes.Lazy;
 public final class BeanValueContext<T, V> extends ValueContext<T, V> {
 
 	/**
-	 * The metadata of the current bean.
-	 */
-	private BeanMetaData<?> currentBeanMetaData;
-
-	/**
 	 * When we check whether the bean was validated we need to check that it was validated for the requested group.
 	 * This set tracks the groups we've already processed this bean for.
 	 */
@@ -36,16 +31,14 @@ public final class BeanValueContext<T, V> extends ValueContext<T, V> {
 
 	BeanValueContext(ValueContext<?, ?> parentContext, ExecutableParameterNameProvider parameterNameProvider, T currentBean, BeanMetaData<T> currentBeanMetaData, MutablePath propertyPath) {
 		super( parentContext, parameterNameProvider, currentBean, currentBeanMetaData, propertyPath );
-		this.currentBeanMetaData = currentBeanMetaData;
 	}
 
 	@SuppressWarnings("unchecked")
 	public BeanMetaData<T> getCurrentBeanMetaData() {
-		return (BeanMetaData<T>) currentBeanMetaData;
+		return (BeanMetaData<T>) currentValidatable;
 	}
 
 	public void reset(Object currentBean, MutablePath propertyPath, BeanMetaData<?> currentBeanMetaData) {
-		this.currentBeanMetaData = currentBeanMetaData;
 		this.currentValidatable = currentBeanMetaData;
 		this.currentBean = currentBean;
 		this.propertyPath = propertyPath;

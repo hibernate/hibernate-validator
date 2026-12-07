@@ -28,12 +28,10 @@ import org.hibernate.validator.HibernateValidator;
 import org.hibernate.validator.HibernateValidatorConfiguration;
 import org.hibernate.validator.PredefinedScopeHibernateValidator;
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorContext;
-import org.hibernate.validator.internal.engine.DefaultClockProvider;
+import org.hibernate.validator.internal.engine.TestValidatorScopedContext;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorContextImpl;
 import org.hibernate.validator.internal.engine.path.MutablePath;
 import org.hibernate.validator.internal.metadata.core.ConstraintHelper;
-import org.hibernate.validator.messageinterpolation.ExpressionLanguageFeatureLevel;
-import org.hibernate.validator.messageinterpolation.MessageParameterEscaping;
 import org.hibernate.validator.testutil.DummyTraversableResolver;
 import org.hibernate.validator.testutil.ValidationInvocationHandler;
 
@@ -258,10 +256,8 @@ public final class ValidatorUtil {
 		return getConstraintValidatorContext( MutablePath.createRootPath() );
 	}
 
-	public static HibernateConstraintValidatorContext getConstraintValidatorContext(MutablePath propertyPath) {
-		ConstraintValidatorContextImpl constraintValidatorContext = new ConstraintValidatorContextImpl( DefaultClockProvider.INSTANCE, null, ExpressionLanguageFeatureLevel.BEAN_PROPERTIES,
-				ExpressionLanguageFeatureLevel.NONE, MessageParameterEscaping.ESCAPE
-		);
+	public static ConstraintValidatorContextImpl getConstraintValidatorContext(MutablePath propertyPath) {
+		ConstraintValidatorContextImpl constraintValidatorContext = new ConstraintValidatorContextImpl( TestValidatorScopedContext.INSTANCE );
 		constraintValidatorContext.resetAsRegularContext( propertyPath, null );
 		return constraintValidatorContext;
 	}

@@ -20,6 +20,7 @@ import org.hibernate.validator.constraintvalidation.HibernateConstraintValidator
 import org.hibernate.validator.constraintvalidation.HibernateConstraintViolationBuilder;
 import org.hibernate.validator.constraintvalidation.HibernateCrossParameterConstraintValidatorContext;
 import org.hibernate.validator.internal.engine.path.MutablePath;
+import org.hibernate.validator.internal.engine.validationcontext.ValidatorScopedContext;
 import org.hibernate.validator.internal.util.CollectionHelper;
 import org.hibernate.validator.internal.util.Contracts;
 import org.hibernate.validator.internal.util.logging.Log;
@@ -37,11 +38,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 
-	private final ClockProvider clockProvider;
-	private final ExpressionLanguageFeatureLevel defaultConstraintExpressionLanguageFeatureLevel;
-	private final ExpressionLanguageFeatureLevel defaultCustomViolationExpressionLanguageFeatureLevel;
-	private final MessageParameterEscaping messageParameterEscaping;
-	private final Object constraintValidatorPayload;
+	private final ValidatorScopedContext validatorScopedContext;
 
 	private Map<String, Object> messageParameters;
 	private Map<String, Object> expressionVariables;
@@ -55,17 +52,8 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 
 	private List<ConstraintViolationCreationContext> constraintViolationCreationContexts;
 
-	public ConstraintValidatorContextImpl(
-			ClockProvider clockProvider,
-			Object constraintValidatorPayload,
-			ExpressionLanguageFeatureLevel defaultConstraintExpressionLanguageFeatureLevel,
-			ExpressionLanguageFeatureLevel defaultCustomViolationExpressionLanguageFeatureLevel,
-			MessageParameterEscaping messageParameterEscaping) {
-		this.clockProvider = clockProvider;
-		this.defaultConstraintExpressionLanguageFeatureLevel = defaultConstraintExpressionLanguageFeatureLevel;
-		this.defaultCustomViolationExpressionLanguageFeatureLevel = defaultCustomViolationExpressionLanguageFeatureLevel;
-		this.messageParameterEscaping = messageParameterEscaping;
-		this.constraintValidatorPayload = constraintValidatorPayload;
+	public ConstraintValidatorContextImpl(ValidatorScopedContext validatorScopedContext) {
+		this.validatorScopedContext = validatorScopedContext;
 	}
 
 	@Override
@@ -117,7 +105,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 
 	@Override
 	public HibernateConstraintValidatorContext addMessageParameter(String name, Object value) {
-		return addMessageParameter( name, value, messageParameterEscaping );
+		return addMessageParameter( name, value, validatorScopedContext.getMessageParameterEscaping() );
 	}
 
 	@Override
@@ -135,7 +123,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 
 	@Override
 	public ClockProvider getClockProvider() {
-		return clockProvider;
+		return validatorScopedContext.getClockProvider();
 	}
 
 	@Override
@@ -146,6 +134,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 
 	@Override
 	public <C> C getConstraintValidatorPayload(Class<C> type) {
+		Object constraintValidatorPayload = validatorScopedContext.getConstraintValidatorPayload();
 		if ( constraintValidatorPayload != null && type.isAssignableFrom( constraintValidatorPayload.getClass() ) ) {
 			return type.cast( constraintValidatorPayload );
 		}
@@ -187,7 +176,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 		return new ConstraintViolationCreationContext(
 				constraintDescriptor,
 				getDefaultConstraintMessageTemplate(),
-				defaultConstraintExpressionLanguageFeatureLevel,
+				validatorScopedContext.getConstraintExpressionLanguageFeatureLevel(),
 				false,
 				basePath,
 				messageParameters,
@@ -226,7 +215,7 @@ public class ConstraintValidatorContextImpl implements HibernateCrossParameterCo
 		protected MutablePath propertyPath;
 
 		protected NodeBuilderBase(String template, MutablePath path) {
-			this( template, defaultCustomViolationExpressionLanguageFeatureLevel, path );
+			this( template, validatorScopedContext.getCustomViolationExpressionLanguageFeatureLevel(), path );
 		}
 
 		protected NodeBuilderBase(String template, ExpressionLanguageFeatureLevel expressionLanguageFeatureLevel, MutablePath path) {
