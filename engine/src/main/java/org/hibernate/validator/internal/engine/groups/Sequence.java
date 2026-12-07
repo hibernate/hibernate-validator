@@ -24,7 +24,7 @@ public class Sequence implements Iterable<GroupWithInheritance> {
 	/**
 	 * An "anonymous" sequence with just a single contained element, {@code Default.class}.
 	 */
-	public static Sequence DEFAULT = new Sequence();
+	public static final Sequence DEFAULT = new Sequence();
 
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 

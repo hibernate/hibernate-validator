@@ -7,7 +7,6 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Executable;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -23,7 +22,6 @@ import jakarta.validation.metadata.PropertyDescriptor;
 
 import org.hibernate.validator.internal.engine.groups.Group;
 import org.hibernate.validator.internal.engine.groups.Sequence;
-import org.hibernate.validator.internal.engine.groups.ValidationOrder;
 import org.hibernate.validator.internal.engine.groups.ValidationOrderGenerator;
 import org.hibernate.validator.internal.engine.tracking.ProcessedBeansTrackingStrategy;
 import org.hibernate.validator.internal.metadata.core.MetaConstraint;
@@ -157,7 +155,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 	 */
 	private final DefaultGroupSequenceProvider<? super T> defaultGroupSequenceProvider;
 
-	private final ValidationOrder validationOrder;
+	private final Sequence defaultValidationSequence;
 
 	/**
 	 * The class hierarchy for this class starting with the class itself going up the inheritance chain. Interfaces
@@ -268,7 +266,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		DefaultGroupSequenceContext<? super T> defaultGroupContext = getDefaultGroupSequenceData( beanClass, defaultGroupSequence, defaultGroupSequenceProvider, validationOrderGenerator );
 		this.defaultGroupSequenceProvider = defaultGroupContext.defaultGroupSequenceProvider;
 		this.defaultGroupSequence = CollectionHelper.toImmutableList( defaultGroupContext.defaultGroupSequence );
-		this.validationOrder = defaultGroupContext.validationOrder;
+		this.defaultValidationSequence = defaultGroupContext.defaultValidationSequence;
 
 		this.directClassMetaConstraints = getDirectConstraints( classMetaConstraints );
 		this.directPropertyMetaConstraints = getDirectConstraints( propertyMetaConstraints );
@@ -303,7 +301,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		this.classHierarchyWithoutInterfaces = originalBeanMetaData.classHierarchyWithoutInterfaces;
 		this.defaultGroupSequenceProvider = originalBeanMetaData.defaultGroupSequenceProvider;
 		this.defaultGroupSequence = originalBeanMetaData.defaultGroupSequence;
-		this.validationOrder = originalBeanMetaData.validationOrder;
+		this.defaultValidationSequence = originalBeanMetaData.defaultValidationSequence;
 		Map<Signature, ExecutableMetaData> tempExecutableMetaDataMap = newHashMap();
 		for ( Entry<Signature, ExecutableMetaData> executableMetaDataEntry : originalBeanMetaData.executableMetaDataMap.entrySet() ) {
 			tempExecutableMetaDataMap.put( executableMetaDataEntry.getKey(),
@@ -439,17 +437,16 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 	}
 
 	@Override
-	public Iterator<Sequence> getDefaultValidationSequence(T beanState) {
+	public Sequence getDefaultValidationSequence(T beanState) {
 		if ( hasDefaultGroupSequenceProvider() ) {
 			List<Class<?>> providerDefaultGroupSequence = defaultGroupSequenceProvider.getValidationGroups( beanClass, beanState );
-			return validationOrderGenerator.getDefaultValidationOrder(
+			return validationOrderGenerator.getDefaultValidationSequence(
 					beanClass,
 					getValidDefaultGroupSequence( beanClass, providerDefaultGroupSequence )
-			)
-					.getSequenceIterator();
+			);
 		}
 		else {
-			return validationOrder.getSequenceIterator();
+			return defaultValidationSequence;
 		}
 	}
 
@@ -579,15 +576,15 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		if ( defaultGroupSequenceProvider != null ) {
 			context.defaultGroupSequenceProvider = defaultGroupSequenceProvider;
 			context.defaultGroupSequence = Collections.emptyList();
-			context.validationOrder = null;
+			context.defaultValidationSequence = null;
 		}
 		else if ( defaultGroupSequence != null && !defaultGroupSequence.isEmpty() ) {
 			context.defaultGroupSequence = getValidDefaultGroupSequence( beanClass, defaultGroupSequence );
-			context.validationOrder = validationOrderGenerator.getDefaultValidationOrder( beanClass, context.defaultGroupSequence );
+			context.defaultValidationSequence = validationOrderGenerator.getDefaultValidationSequence( beanClass, context.defaultGroupSequence );
 		}
 		else {
 			context.defaultGroupSequence = DEFAULT_GROUP_SEQUENCE;
-			context.validationOrder = ValidationOrder.DEFAULT_SEQUENCE;
+			context.defaultValidationSequence = Sequence.DEFAULT;
 		}
 
 		return context;
@@ -686,11 +683,11 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 	}
 
 	/**
-	 * Tuple for returning default group sequence, provider and validation order at once.
+	 * Default group declaration, provider and expanded sequence for a single bean type.
 	 */
 	private static class DefaultGroupSequenceContext<T> {
 		List<Class<?>> defaultGroupSequence;
 		DefaultGroupSequenceProvider<? super T> defaultGroupSequenceProvider;
-		ValidationOrder validationOrder;
+		Sequence defaultValidationSequence;
 	}
 }

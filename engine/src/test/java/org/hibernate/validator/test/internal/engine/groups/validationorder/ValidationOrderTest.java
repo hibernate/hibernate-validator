@@ -1,5 +1,6 @@
 package org.hibernate.validator.test.internal.engine.groups.validationorder;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
@@ -8,9 +9,9 @@ import java.util.List;
 import jakarta.validation.GroupDefinitionException;
 import jakarta.validation.groups.Default;
 
-import org.hibernate.validator.internal.engine.groups.DefaultValidationOrder;
 import org.hibernate.validator.internal.engine.groups.Group;
 import org.hibernate.validator.internal.engine.groups.Sequence;
+import org.hibernate.validator.internal.engine.groups.ValidationOrder;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,27 @@ import org.junit.jupiter.api.Test;
  * @author Hardy Ferentschik
  */
 public class ValidationOrderTest {
+
+	@Test
+	public void testOrderOwnsUnmodifiableLists() {
+		List<Group> groups = new ArrayList<>( List.of( Group.DEFAULT_GROUP ) );
+		List<Sequence> sequences = new ArrayList<>( List.of( Sequence.DEFAULT ) );
+		ValidationOrder order = new ValidationOrder( groups, sequences );
+
+		groups.clear();
+		sequences.clear();
+		assertThat( order.groups() ).containsExactly( Group.DEFAULT_GROUP );
+		assertThat( order.sequences() ).containsExactly( Sequence.DEFAULT );
+		assertThatThrownBy( () -> order.groups().clear() ).isInstanceOf( UnsupportedOperationException.class );
+		assertThatThrownBy( () -> order.sequences().clear() ).isInstanceOf( UnsupportedOperationException.class );
+	}
+
+	@Test
+	public void testOrderRequiresNonNullLists() {
+		assertThatThrownBy( () -> new ValidationOrder( null, List.of() ) ).isInstanceOf( NullPointerException.class );
+		assertThatThrownBy( () -> new ValidationOrder( List.of(), null ) ).isInstanceOf( NullPointerException.class );
+	}
+
 	@Test
 	public void testAssertDefaultGroupSequenceIsExpandableWithDefaultAtEndOfSequence() {
 		// create a dummy sequence
@@ -32,8 +54,7 @@ public class ValidationOrderTest {
 		sequence.add( c );
 		sequence.add( defaultGroup );
 
-		DefaultValidationOrder chain = new DefaultValidationOrder();
-		chain.insertSequence( new Sequence( TestSequence.class, sequence ) );
+		ValidationOrder chain = new ValidationOrder( List.of(), List.of( new Sequence( TestSequence.class, sequence ) ) );
 
 		// create test default sequence
 		List<Class<?>> defaultSequence = new ArrayList<Class<?>>();
@@ -75,8 +96,7 @@ public class ValidationOrderTest {
 		sequence.add( b );
 		sequence.add( c );
 
-		DefaultValidationOrder chain = new DefaultValidationOrder();
-		chain.insertSequence( new Sequence( TestSequence.class, sequence ) );
+		ValidationOrder chain = new ValidationOrder( List.of(), List.of( new Sequence( TestSequence.class, sequence ) ) );
 
 		// create test default sequence
 		List<Class<?>> defaultSequence = new ArrayList<Class<?>>();

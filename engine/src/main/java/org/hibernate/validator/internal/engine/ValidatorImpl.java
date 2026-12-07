@@ -355,18 +355,18 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 		// process first single groups. For these we can optimise object traversal by first running all validations on the current bean
 		// before traversing the object.
-		Iterator<Group> groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			Group group = groupIterator.next();
+		List<Group> groups = validationOrder.groups();
+		int groupCount = groups.size();
+		for ( int i = 0; i < groupCount; i++ ) {
+			Group group = groups.get( i );
 			valueContext.setCurrentGroup( group.getDefiningClass() );
 			validateConstraintsForCurrentGroup( validationContext, valueContext );
 			if ( shouldFailFast( validationContext ) ) {
 				return validationContext.getFailingConstraints();
 			}
 		}
-		groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			Group group = groupIterator.next();
+		for ( int i = 0; i < groupCount; i++ ) {
+			Group group = groups.get( i );
 			valueContext.setCurrentGroup( group.getDefiningClass() );
 			validateCascadedConstraints( validationContext, valueContext );
 			if ( shouldFailFast( validationContext ) ) {
@@ -375,9 +375,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// now we process sequences. For sequences I have to traverse the object graph since I have to stop processing when an error occurs.
-		Iterator<Sequence> sequenceIterator = validationOrder.getSequenceIterator();
-		while ( sequenceIterator.hasNext() ) {
-			Sequence sequence = sequenceIterator.next();
+		List<Sequence> sequences = validationOrder.sequences();
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			Sequence sequence = sequences.get( i );
 			for ( GroupWithInheritance groupOfGroups : sequence ) {
 				int numberOfViolations = validationContext.getFailingConstraints().size();
 
@@ -425,39 +425,37 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 			// if the current class redefined the default group sequence, this sequence has to be applied to all the class hierarchy.
 			if ( defaultGroupSequenceIsRedefined ) {
-				Iterator<Sequence> defaultGroupSequence = hostingBeanMetaData.getDefaultValidationSequence( valueContext.getCurrentBean() );
+				Sequence sequence = hostingBeanMetaData.getDefaultValidationSequence( valueContext.getCurrentBean() );
 
 				Set<MetaConstraint<?>> classMetaConstraints = hostingBeanMetaData.getClassMetaConstraints();
 				Set<MetaConstraint<?>> propertyMetaConstraints = hostingBeanMetaData.getPropertyMetaConstraints();
 
-				while ( defaultGroupSequence.hasNext() ) {
-					for ( GroupWithInheritance groupOfGroups : defaultGroupSequence.next() ) {
-						boolean validationSuccessful = true;
+				for ( GroupWithInheritance groupOfGroups : sequence ) {
+					boolean validationSuccessful = true;
 
-						for ( Group defaultSequenceMember : groupOfGroups ) {
-							if ( validationContext.isFailFastOnPropertyViolationModeEnabled() ) {
-								boolean propertyValidationResult = propertyMetaConstraints.isEmpty()
-										|| validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz, propertyMetaConstraints,
-												defaultSequenceMember );
-								validationSuccessful = propertyValidationResult && validationSuccessful;
-								if ( propertyValidationResult ) {
-									validationSuccessful = ( classMetaConstraints.isEmpty()
-											|| validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz, classMetaConstraints,
-													defaultSequenceMember ) )
-											&& validationSuccessful;
-								}
-							}
-							else {
-								validationSuccessful = validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz,
-										hostingBeanMetaData.getAllMetaConstraints(), defaultSequenceMember ) && validationSuccessful;
+					for ( Group defaultSequenceMember : groupOfGroups ) {
+						if ( validationContext.isFailFastOnPropertyViolationModeEnabled() ) {
+							boolean propertyValidationResult = propertyMetaConstraints.isEmpty()
+									|| validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz, propertyMetaConstraints,
+											defaultSequenceMember );
+							validationSuccessful = propertyValidationResult && validationSuccessful;
+							if ( propertyValidationResult ) {
+								validationSuccessful = ( classMetaConstraints.isEmpty()
+										|| validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz, classMetaConstraints,
+												defaultSequenceMember ) )
+										&& validationSuccessful;
 							}
 						}
-
-						validationContext.markCurrentBeanAsProcessed( valueContext );
-
-						if ( !validationSuccessful ) {
-							break;
+						else {
+							validationSuccessful = validateConstraintsForSingleDefaultGroupElement( validationContext, valueContext, validatedInterfaces, clazz,
+									hostingBeanMetaData.getAllMetaConstraints(), defaultSequenceMember ) && validationSuccessful;
 						}
+					}
+
+					validationContext.markCurrentBeanAsProcessed( valueContext );
+
+					if ( !validationSuccessful ) {
+						break;
 					}
 				}
 			}
@@ -755,9 +753,10 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 	private void validateCascadedContainerElementsInContext(Object value, BaseBeanValidationContext<?> validationContext, ValueContext<?, ?> valueContext,
 			ContainerCascadingMetaData cascadingMetaData, ValidationOrder validationOrder) {
-		Iterator<Group> groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			Group group = groupIterator.next();
+		List<Group> groups = validationOrder.groups();
+		int groupCount = groups.size();
+		for ( int i = 0; i < groupCount; i++ ) {
+			Group group = groups.get( i );
 			valueContext.setCurrentGroup( group.getDefiningClass() );
 			validateCascadedContainerElementsForCurrentGroup( value, validationContext, valueContext,
 					cascadingMetaData.getContainerElementTypesCascadingMetaData() );
@@ -766,9 +765,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 			}
 		}
 
-		Iterator<Sequence> sequenceIterator = validationOrder.getSequenceIterator();
-		while ( sequenceIterator.hasNext() ) {
-			Sequence sequence = sequenceIterator.next();
+		List<Sequence> sequences = validationOrder.sequences();
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			Sequence sequence = sequences.get( i );
 			for ( GroupWithInheritance groupOfGroups : sequence ) {
 				int numberOfViolations = validationContext.getFailingConstraints().size();
 
@@ -815,9 +814,10 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// process first single groups
-		Iterator<Group> groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			Group group = groupIterator.next();
+		List<Group> groups = validationOrder.groups();
+		int groupCount = groups.size();
+		for ( int i = 0; i < groupCount; i++ ) {
+			Group group = groups.get( i );
 			valueContext.setCurrentGroup( group.getDefiningClass() );
 			validateConstraintsForCurrentGroup( validationContext, valueContext );
 			if ( shouldFailFast( validationContext ) ) {
@@ -826,9 +826,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// now process sequences, stop after the first erroneous group
-		Iterator<Sequence> sequenceIterator = validationOrder.getSequenceIterator();
-		while ( sequenceIterator.hasNext() ) {
-			Sequence sequence = sequenceIterator.next();
+		List<Sequence> sequences = validationOrder.sequences();
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			Sequence sequence = sequences.get( i );
 			for ( GroupWithInheritance groupOfGroups : sequence ) {
 				int numberOfConstraintViolationsBefore = validationContext.getFailingConstraints().size();
 				for ( Group group : groupOfGroups ) {
@@ -881,9 +881,10 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// process first single groups
-		Iterator<Group> groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			validateParametersForGroup( validationContext, executableMetaData, parameterValues, groupIterator.next() );
+		List<Group> groups = validationOrder.groups();
+		int groupCount = groups.size();
+		for ( int i = 0; i < groupCount; i++ ) {
+			validateParametersForGroup( validationContext, executableMetaData, parameterValues, groups.get( i ) );
 			if ( shouldFailFast( validationContext ) ) {
 				return;
 			}
@@ -896,9 +897,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 				MutablePath.createPathForExecutable( executableMetaData )
 		);
 
-		groupIterator = validationOrder.getGroupIterator();
-		while ( groupIterator.hasNext() ) {
-			Group group = groupIterator.next();
+		for ( int i = 0; i < groupCount; i++ ) {
+			Group group = groups.get( i );
 			cascadingValueContext.setCurrentGroup( group.getDefiningClass() );
 			validateCascadedConstraints( validationContext, cascadingValueContext );
 			if ( shouldFailFast( validationContext ) ) {
@@ -907,9 +907,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// now process sequences, stop after the first erroneous group
-		Iterator<Sequence> sequenceIterator = validationOrder.getSequenceIterator();
-		while ( sequenceIterator.hasNext() ) {
-			Sequence sequence = sequenceIterator.next();
+		List<Sequence> sequences = validationOrder.sequences();
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			Sequence sequence = sequences.get( i );
 			for ( GroupWithInheritance groupOfGroups : sequence ) {
 				int numberOfViolations = validationContext.getFailingConstraints().size();
 
@@ -944,25 +944,22 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		// For now a redefined default sequence will only be considered if specified at the bean
 		// hosting the validated itself, but no other default sequence from parent types
 		if ( group.isDefaultGroup() ) {
-			Iterator<Sequence> defaultGroupSequence = validationContext.getRootBeanMetaData().getDefaultValidationSequence( validationContext.getRootBean() );
+			Sequence sequence = validationContext.getRootBeanMetaData().getDefaultValidationSequence( validationContext.getRootBean() );
 
-			while ( defaultGroupSequence.hasNext() ) {
-				Sequence sequence = defaultGroupSequence.next();
-				int numberOfViolations = validationContext.getFailingConstraints().size();
+			int numberOfViolations = validationContext.getFailingConstraints().size();
 
-				for ( GroupWithInheritance expandedGroup : sequence ) {
-					for ( Group defaultGroupSequenceElement : expandedGroup ) {
-						validateParametersForSingleGroup( validationContext, parameterValues, executableMetaData, defaultGroupSequenceElement.getDefiningClass() );
+			for ( GroupWithInheritance expandedGroup : sequence ) {
+				for ( Group defaultGroupSequenceElement : expandedGroup ) {
+					validateParametersForSingleGroup( validationContext, parameterValues, executableMetaData, defaultGroupSequenceElement.getDefiningClass() );
 
-						if ( shouldFailFast( validationContext ) ) {
-							return;
-						}
-					}
-
-					//stop processing after first group with errors occurred
-					if ( validationContext.getFailingConstraints().size() > numberOfViolations ) {
+					if ( shouldFailFast( validationContext ) ) {
 						return;
 					}
+				}
+
+				//stop processing after first group with errors occurred
+				if ( validationContext.getFailingConstraints().size() > numberOfViolations ) {
+					return;
 				}
 			}
 		}
@@ -1050,11 +1047,12 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 			validationOrder.assertDefaultGroupSequenceIsExpandable( beanMetaData.getDefaultGroupSequence( bean ) );
 		}
 
-		Iterator<Group> groupIterator = validationOrder.getGroupIterator();
+		List<Group> groups = validationOrder.groups();
+		int groupCount = groups.size();
 
 		// process first single groups
-		while ( groupIterator.hasNext() ) {
-			validateReturnValueForGroup( validationContext, executableMetaData, bean, value, groupIterator.next() );
+		for ( int i = 0; i < groupCount; i++ ) {
+			validateReturnValueForGroup( validationContext, executableMetaData, bean, value, groups.get( i ) );
 			if ( shouldFailFast( validationContext ) ) {
 				return;
 			}
@@ -1072,9 +1070,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 					MutablePath.createPathForExecutable( executableMetaData )
 			);
 
-			groupIterator = validationOrder.getGroupIterator();
-			while ( groupIterator.hasNext() ) {
-				Group group = groupIterator.next();
+			for ( int i = 0; i < groupCount; i++ ) {
+				Group group = groups.get( i );
 				cascadingValueContext.setCurrentGroup( group.getDefiningClass() );
 				validateCascadedConstraints( validationContext, cascadingValueContext );
 				if ( shouldFailFast( validationContext ) ) {
@@ -1084,9 +1081,9 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		}
 
 		// now process sequences, stop after the first erroneous group
-		Iterator<Sequence> sequenceIterator = validationOrder.getSequenceIterator();
-		while ( sequenceIterator.hasNext() ) {
-			Sequence sequence = sequenceIterator.next();
+		List<Sequence> sequences = validationOrder.sequences();
+		for ( int i = 0; i < sequences.size(); i++ ) {
+			Sequence sequence = sequences.get( i );
 			for ( GroupWithInheritance groupOfGroups : sequence ) {
 				int numberOfFailingConstraintsBeforeGroup = validationContext.getFailingConstraints().size();
 				for ( Group group : groupOfGroups ) {
@@ -1124,25 +1121,22 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		// hosting the validated itself, but no other default sequence from parent types
 
 		if ( group.isDefaultGroup() ) {
-			Iterator<Sequence> defaultGroupSequence = validationContext.getRootBeanMetaData().getDefaultValidationSequence( bean );
+			Sequence sequence = validationContext.getRootBeanMetaData().getDefaultValidationSequence( bean );
 
-			while ( defaultGroupSequence.hasNext() ) {
-				Sequence sequence = defaultGroupSequence.next();
-				int numberOfViolations = validationContext.getFailingConstraints().size();
+			int numberOfViolations = validationContext.getFailingConstraints().size();
 
-				for ( GroupWithInheritance expandedGroup : sequence ) {
-					for ( Group defaultGroupSequenceElement : expandedGroup ) {
-						validateReturnValueForSingleGroup( validationContext, executableMetaData, bean, value, defaultGroupSequenceElement.getDefiningClass() );
+			for ( GroupWithInheritance expandedGroup : sequence ) {
+				for ( Group defaultGroupSequenceElement : expandedGroup ) {
+					validateReturnValueForSingleGroup( validationContext, executableMetaData, bean, value, defaultGroupSequenceElement.getDefiningClass() );
 
-						if ( shouldFailFast( validationContext ) ) {
-							return;
-						}
-					}
-
-					//stop processing after first group with errors occurred
-					if ( validationContext.getFailingConstraints().size() > numberOfViolations ) {
+					if ( shouldFailFast( validationContext ) ) {
 						return;
 					}
+				}
+
+				//stop processing after first group with errors occurred
+				if ( validationContext.getFailingConstraints().size() > numberOfViolations ) {
+					return;
 				}
 			}
 		}

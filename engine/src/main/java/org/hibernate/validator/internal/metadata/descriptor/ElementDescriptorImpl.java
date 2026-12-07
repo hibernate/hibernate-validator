@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -147,9 +146,9 @@ public abstract class ElementDescriptorImpl implements ElementDescriptor, Serial
 		private void findMatchingDescriptors(Set<ConstraintDescriptor<?>> matchingDescriptors) {
 			if ( !groups.isEmpty() ) {
 				ValidationOrder validationOrder = new ValidationOrderGenerator().getValidationOrder( groups );
-				Iterator<Group> groupIterator = validationOrder.getGroupIterator();
-				while ( groupIterator.hasNext() ) {
-					Group g = groupIterator.next();
+				List<Group> orderedGroups = validationOrder.groups();
+				for ( int i = 0; i < orderedGroups.size(); i++ ) {
+					Group g = orderedGroups.get( i );
 					addMatchingDescriptorsForGroup( g.getDefiningClass(), matchingDescriptors );
 				}
 			}
