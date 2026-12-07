@@ -427,8 +427,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 			if ( defaultGroupSequenceIsRedefined ) {
 				Sequence sequence = hostingBeanMetaData.getDefaultValidationSequence( valueContext.getCurrentBean() );
 
-				Set<MetaConstraint<?>> classMetaConstraints = hostingBeanMetaData.getClassMetaConstraints();
-				Set<MetaConstraint<?>> propertyMetaConstraints = hostingBeanMetaData.getPropertyMetaConstraints();
+				List<MetaConstraint<?>> classMetaConstraints = hostingBeanMetaData.getClassMetaConstraints();
+				List<MetaConstraint<?>> propertyMetaConstraints = hostingBeanMetaData.getPropertyMetaConstraints();
 
 				for ( GroupWithInheritance groupOfGroups : sequence ) {
 					boolean validationSuccessful = true;
@@ -485,7 +485,7 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	}
 
 	private <U> boolean validateConstraintsForSingleDefaultGroupElement(BaseBeanValidationContext<?> validationContext, ValueContext<U, Object> valueContext,
-			final Map<Class<?>, Class<?>> validatedInterfaces, Class<? super U> clazz, Set<MetaConstraint<?>> metaConstraints, Group defaultSequenceMember) {
+			final Map<Class<?>, Class<?>> validatedInterfaces, Class<? super U> clazz, List<MetaConstraint<?>> metaConstraints, Group defaultSequenceMember) {
 		boolean validationSuccessful = true;
 
 		valueContext.setCurrentGroup( defaultSequenceMember.getDefiningClass() );
@@ -493,7 +493,8 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		BeanValueContext.ValueState<Object> originalValueState = valueContext.getCurrentValueState();
 		valueContext.appendEmptyNode();
 
-		for ( MetaConstraint<?> metaConstraint : metaConstraints ) {
+		for ( int i = 0; i < metaConstraints.size(); i++ ) {
+			MetaConstraint<?> metaConstraint = metaConstraints.get( i );
 			// HV-466, an interface implemented more than one time in the hierarchy has to be validated only one
 			// time. An interface can define more than one constraint, we have to check the class we are validating.
 			if ( validatedInterfaces != null && metaConstraint.getLocation().isDeclaredOnInterface() ) {
@@ -533,12 +534,13 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 	}
 
 	private boolean validateMetaConstraints(BaseBeanValidationContext<?> validationContext, ValueContext<?, Object> valueContext, Object parent,
-			Iterable<MetaConstraint<?>> constraints) {
+			List<MetaConstraint<?>> constraints) {
 		boolean validationSuccessful = true;
 		BeanValueContext.ValueState<Object> originalValueState = valueContext.getCurrentValueState();
 		valueContext.appendEmptyNode();
 
-		for ( MetaConstraint<?> metaConstraint : constraints ) {
+		for ( int i = 0; i < constraints.size(); i++ ) {
+			MetaConstraint<?> metaConstraint = constraints.get( i );
 			validationSuccessful = validateMetaConstraint( validationContext, valueContext, parent, metaConstraint ) && validationSuccessful;
 			if ( shouldFailFast( validationContext ) ) {
 				break;
@@ -1009,7 +1011,7 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 				}
 			}
 
-			validateMetaConstraints( validationContext, valueContext, parameterValues, parameterMetaData );
+			validateMetaConstraints( validationContext, valueContext, parameterValues, parameterMetaData.getAllConstraints() );
 			if ( shouldFailFast( validationContext ) ) {
 				return;
 			}
@@ -1156,7 +1158,7 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 		ReturnValueMetaData returnValueMetaData = executableMetaData.getReturnValueMetaData();
 
-		validateMetaConstraints( validationContext, valueContext, value, returnValueMetaData );
+		validateMetaConstraints( validationContext, valueContext, value, returnValueMetaData.getAllConstraints() );
 	}
 
 	/**

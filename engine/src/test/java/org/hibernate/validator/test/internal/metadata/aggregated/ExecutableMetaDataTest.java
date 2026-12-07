@@ -218,24 +218,23 @@ public class ExecutableMetaDataTest {
 
 		assertFalse( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 
 		assertFalse( methodMetaData.getParameterMetaData( 0 ).isConstrained() );
 		assertFalse( methodMetaData.getParameterMetaData( 0 ).isCascading() );
 
 		assertTrue( methodMetaData.getParameterMetaData( 1 ).isConstrained() );
 		assertFalse( methodMetaData.getParameterMetaData( 1 ).isCascading() );
-		assertThat( methodMetaData.getParameterMetaData( 1 ) ).hasSize( 1 );
+		assertThat( methodMetaData.getParameterMetaData( 1 ).getAllConstraints() ).hasSize( 1 );
 		assertEquals(
 				NotNull.class,
 				methodMetaData.getParameterMetaData( 1 )
-						.iterator()
-						.next()
+						.getAllConstraints().get( 0 )
 						.getDescriptor()
 						.getAnnotation()
 						.annotationType() );
 
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 		assertThat( methodMetaData.getCrossParameterConstraints() ).isEmpty();
 	}
 
@@ -246,13 +245,13 @@ public class ExecutableMetaDataTest {
 
 		assertFalse( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 
 		assertTrue( methodMetaData.getParameterMetaData( 0 ).isConstrained() );
 		assertTrue( methodMetaData.getParameterMetaData( 0 ).isCascading() );
-		assertThat( methodMetaData.getParameterMetaData( 0 ) ).isEmpty();
+		assertThat( methodMetaData.getParameterMetaData( 0 ).getAllConstraints() ).isEmpty();
 
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 		assertThat( methodMetaData.getCrossParameterConstraints() ).isEmpty();
 	}
 
@@ -267,7 +266,7 @@ public class ExecutableMetaDataTest {
 
 		assertFalse( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 
 		assertThat( methodMetaData.getCrossParameterConstraints() ).hasSize( 1 );
 		assertThat(
@@ -287,9 +286,9 @@ public class ExecutableMetaDataTest {
 
 		assertFalse( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).hasSize( 1 );
+		assertThat( methodMetaData.getAllConstraints() ).hasSize( 1 );
 		assertEquals( NotNull.class,
-				methodMetaData.iterator().next().getDescriptor().getAnnotation().annotationType() );
+				methodMetaData.getAllConstraints().get( 0 ).getDescriptor().getAnnotation().annotationType() );
 
 		assertThat( methodMetaData.getCrossParameterConstraints() ).isEmpty();
 	}
@@ -299,11 +298,10 @@ public class ExecutableMetaDataTest {
 		Method method = CustomerRepositoryExt.class.getMethod( "bar" );
 		ExecutableMetaData methodMetaData = beanMetaData.getMetaDataFor( method ).get();
 
-		assertThat( methodMetaData ).hasSize( 1 );
+		assertThat( methodMetaData.getAllConstraints() ).hasSize( 1 );
 		assertFalse( methodMetaData.isCascading() );
 
-		ConstraintDescriptorImpl<? extends Annotation> descriptor = methodMetaData.iterator()
-				.next()
+		ConstraintDescriptorImpl<? extends Annotation> descriptor = methodMetaData.getAllConstraints().get( 0 )
 				.getDescriptor();
 		assertEquals( NotNull.class, descriptor.getAnnotation().annotationType() );
 	}
@@ -315,7 +313,7 @@ public class ExecutableMetaDataTest {
 
 		assertFalse( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).hasSize( 2 );
+		assertThat( methodMetaData.getAllConstraints() ).hasSize( 2 );
 	}
 
 	@Test
@@ -325,7 +323,7 @@ public class ExecutableMetaDataTest {
 
 		assertTrue( methodMetaData.isCascading() );
 		assertTrue( methodMetaData.isConstrained() );
-		assertThat( methodMetaData ).isEmpty();
+		assertThat( methodMetaData.getAllConstraints() ).isEmpty();
 		assertThat( methodMetaData.getCrossParameterConstraints() ).isEmpty();
 	}
 

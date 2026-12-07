@@ -4,7 +4,6 @@ import java.lang.reflect.Executable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import jakarta.validation.metadata.BeanDescriptor;
 
@@ -82,43 +81,43 @@ public interface BeanMetaData<T> extends Validatable {
 	boolean isDefaultGroupSequenceRedefined();
 
 	/**
-	 * @return A set of {@code MetaConstraint} instances encapsulating the information of all the class level constraints
+	 * @return An indexed list of distinct {@code MetaConstraint} instances encapsulating the information of all the class level constraints
 	 *         defined on the bean. This collection includes constraints from super classes as well
 	 */
-	Set<MetaConstraint<?>> getClassMetaConstraints();
+	List<MetaConstraint<?>> getClassMetaConstraints();
 
 	/**
-	 * @return A set of {@code MetaConstraint} instances encapsulating the information of all the property level constraints
+	 * @return An indexed list of distinct {@code MetaConstraint} instances encapsulating the information of all the property level constraints
 	 *         defined on the bean. This collection includes constraints from super classes as well
 	 */
-	Set<MetaConstraint<?>> getPropertyMetaConstraints();
+	List<MetaConstraint<?>> getPropertyMetaConstraints();
 
 	/**
-	 * @return A set of {@code MetaConstraint} instances encapsulating the information of all constraints
+	 * @return An indexed list of distinct {@code MetaConstraint} instances encapsulating the information of all constraints
 	 *         defined on the bean. This collection includes constraints from super classes as well
 	 */
-	Set<MetaConstraint<?>> getAllMetaConstraints();
+	List<MetaConstraint<?>> getAllMetaConstraints();
 
 	/**
-	 * @return A set of class level {@code MetaConstraint} instances encapsulating the information of all the constraints
+	 * @return An indexed list of distinct class level {@code MetaConstraint} instances encapsulating the information of all the constraints
 	 *         defined on the bean directly (including constraints defined on implemented interfaces). It does not
 	 *         contain constraints from super classes or interfaces implemented by super classes
 	 */
-	Set<MetaConstraint<?>> getDirectClassMetaConstraints();
+	List<MetaConstraint<?>> getDirectClassMetaConstraints();
 
 	/**
-	 * @return A set of property level {@code MetaConstraint} instances encapsulating the information of all the constraints
+	 * @return An indexed list of distinct property level {@code MetaConstraint} instances encapsulating the information of all the constraints
 	 *         defined on the bean directly (including constraints defined on implemented interfaces). It does not
 	 *         contain constraints from super classes or interfaces implemented by super classes
 	 */
-	Set<MetaConstraint<?>> getDirectPropertyMetaConstraints();
+	List<MetaConstraint<?>> getDirectPropertyMetaConstraints();
 
 	/**
-	 * @return A set of {@code MetaConstraint} instances encapsulating the information of all the constraints
+	 * @return An indexed list of distinct {@code MetaConstraint} instances encapsulating the information of all the constraints
 	 *         defined on the bean directly (including constraints defined on implemented interfaces). It does not
 	 *         contain constraints from super classes or interfaces implemented by super classes
 	 */
-	Set<MetaConstraint<?>> getAllDirectMetaConstraints();
+	List<MetaConstraint<?>> getAllDirectMetaConstraints();
 
 	/**
 	 * Returns the constraint-related metadata for the given executable of the
