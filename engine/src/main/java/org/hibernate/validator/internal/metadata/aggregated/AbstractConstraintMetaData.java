@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -44,7 +43,7 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 	@Immutable
 	private final Set<MetaConstraint<?>> containerElementsConstraints;
 	@Immutable
-	private final Set<MetaConstraint<?>> allConstraints;
+	private final List<MetaConstraint<?>> allConstraints;
 	private final boolean isCascading;
 	private final boolean isConstrained;
 
@@ -54,8 +53,9 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 		this.type = type;
 		this.directConstraints = CollectionHelper.toImmutableSet( directConstraints );
 		this.containerElementsConstraints = CollectionHelper.toImmutableSet( containerElementsConstraints );
-		this.allConstraints = Stream.concat( directConstraints.stream(), containerElementsConstraints.stream() )
-				.collect( Collectors.collectingAndThen( Collectors.toSet(), CollectionHelper::toImmutableSet ) );
+		Set<MetaConstraint<?>> allConstraints = Stream.concat( directConstraints.stream(), containerElementsConstraints.stream() )
+				.collect( Collectors.toSet() );
+		this.allConstraints = List.copyOf( allConstraints );
 		this.isCascading = isCascading;
 		this.isConstrained = isConstrained;
 	}
@@ -80,12 +80,7 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 		return type;
 	}
 
-	@Override
-	public Iterator<MetaConstraint<?>> iterator() {
-		return allConstraints.iterator();
-	}
-
-	public Set<MetaConstraint<?>> getAllConstraints() {
+	public List<MetaConstraint<?>> getAllConstraints() {
 		return allConstraints;
 	}
 
@@ -147,7 +142,7 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 		return true;
 	}
 
-	protected Set<ConstraintDescriptorImpl<?>> asDescriptors(Set<MetaConstraint<?>> constraints) {
+	protected Set<ConstraintDescriptorImpl<?>> asDescriptors(Iterable<MetaConstraint<?>> constraints) {
 		Set<ConstraintDescriptorImpl<?>> theValue = newHashSet();
 
 		for ( MetaConstraint<?> oneConstraint : constraints ) {

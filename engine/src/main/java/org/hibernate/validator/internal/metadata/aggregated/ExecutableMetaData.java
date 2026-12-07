@@ -63,7 +63,7 @@ public class ExecutableMetaData extends AbstractConstraintMetaData {
 	private final ValidatableParametersMetaData validatableParametersMetaData;
 
 	@Immutable
-	private final Set<MetaConstraint<?>> crossParameterConstraints;
+	private final List<MetaConstraint<?>> crossParameterConstraints;
 
 	private final boolean isGetter;
 
@@ -108,7 +108,7 @@ public class ExecutableMetaData extends AbstractConstraintMetaData {
 		this.parameterTypes = parameterTypes;
 		this.parameterMetaDataList = CollectionHelper.toImmutableList( parameterMetaDataList );
 		this.validatableParametersMetaData = new ValidatableParametersMetaData( parameterMetaDataList );
-		this.crossParameterConstraints = CollectionHelper.toImmutableSet( crossParameterConstraints );
+		this.crossParameterConstraints = List.copyOf( crossParameterConstraints );
 		this.signatures = signatures;
 		this.returnValueMetaData = new ReturnValueMetaData(
 				returnType,
@@ -197,7 +197,7 @@ public class ExecutableMetaData extends AbstractConstraintMetaData {
 	 * method or constructor. May be empty but will never be
 	 * {@code null}.
 	 */
-	public Set<MetaConstraint<?>> getCrossParameterConstraints() {
+	public List<MetaConstraint<?>> getCrossParameterConstraints() {
 		return crossParameterConstraints;
 	}
 

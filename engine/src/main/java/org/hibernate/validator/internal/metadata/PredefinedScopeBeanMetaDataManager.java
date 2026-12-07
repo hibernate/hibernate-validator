@@ -298,33 +298,33 @@ public class PredefinedScopeBeanMetaDataManager implements BeanMetaDataManager {
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getAllMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getAllMetaConstraints() {
+			return List.of();
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getAllDirectMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getAllDirectMetaConstraints() {
+			return List.of();
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getClassMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getClassMetaConstraints() {
+			return List.of();
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getPropertyMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getPropertyMetaConstraints() {
+			return List.of();
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getDirectClassMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getDirectClassMetaConstraints() {
+			return List.of();
 		}
 
 		@Override
-		public Set<MetaConstraint<?>> getDirectPropertyMetaConstraints() {
-			return Collections.emptySet();
+		public List<MetaConstraint<?>> getDirectPropertyMetaConstraints() {
+			return List.of();
 		}
 
 		@Override

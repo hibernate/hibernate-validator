@@ -74,40 +74,40 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 	private final Class<T> beanClass;
 
 	/**
-	 * Set of all class level constraints for this bean type (defined on any implemented interfaces or super types)
+	 * Indexed list of all class level constraints for this bean type (defined on any implemented interfaces or super types)
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> classMetaConstraints;
+	private final List<MetaConstraint<?>> classMetaConstraints;
 
 	/**
-	 * Set of all property level constraints for this bean type (defined on any implemented interfaces or super types)
+	 * Indexed list of all property level constraints for this bean type (defined on any implemented interfaces or super types)
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> propertyMetaConstraints;
+	private final List<MetaConstraint<?>> propertyMetaConstraints;
 
 	/**
 	 * Combination of class and property level constraints for this bean type (defined on any implemented interfaces or super types)
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> allMetaConstraints;
+	private final List<MetaConstraint<?>> allMetaConstraints;
 
 	/**
-	 * Set of all class level constraints which are directly defined on the bean or any of the directly implemented interfaces
+	 * Indexed list of all class level constraints which are directly defined on the bean or any of the directly implemented interfaces
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> directClassMetaConstraints;
+	private final List<MetaConstraint<?>> directClassMetaConstraints;
 
 	/**
-	 * Set of all property level constraints which are directly defined on the bean or any of the directly implemented interfaces
+	 * Indexed list of all property level constraints which are directly defined on the bean or any of the directly implemented interfaces
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> directPropertyMetaConstraints;
+	private final List<MetaConstraint<?>> directPropertyMetaConstraints;
 
 	/**
-	 * Set of all constraints which are directly defined on the bean or any of the directly implemented interfaces
+	 * Indexed list of all constraints which are directly defined on the bean or any of the directly implemented interfaces
 	 */
 	@Immutable
-	private final Set<MetaConstraint<?>> allDirectMetaConstraints;
+	private final List<MetaConstraint<?>> allDirectMetaConstraints;
 
 	/**
 	 * Contains constrained related meta data for all the constrained methods and constructors of the type represented
@@ -249,14 +249,14 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 
 		this.hasConstraints = hasConstraints;
 		this.cascadedProperties = CollectionHelper.toImmutableSet( cascadedProperties );
-		this.classMetaConstraints = CollectionHelper.toImmutableSet( classMetaConstraints );
-		this.propertyMetaConstraints = CollectionHelper.toImmutableSet( propertyMetaConstraints );
+		this.classMetaConstraints = indexedConstraints( classMetaConstraints );
+		this.propertyMetaConstraints = indexedConstraints( propertyMetaConstraints );
 
 		Set<MetaConstraint<?>> allMetaConstraints = newHashSet( classMetaConstraints.size() + propertyMetaConstraints.size() );
 		allMetaConstraints.addAll( classMetaConstraints );
 		allMetaConstraints.addAll( propertyMetaConstraints );
 
-		this.allMetaConstraints = CollectionHelper.toImmutableSet( allMetaConstraints );
+		this.allMetaConstraints = indexedConstraints( allMetaConstraints );
 
 		this.classHierarchyWithoutInterfaces = CollectionHelper.toImmutableList( ClassHierarchyHelper.getHierarchy(
 				beanClass,
@@ -376,32 +376,32 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getClassMetaConstraints() {
+	public List<MetaConstraint<?>> getClassMetaConstraints() {
 		return classMetaConstraints;
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getPropertyMetaConstraints() {
+	public List<MetaConstraint<?>> getPropertyMetaConstraints() {
 		return propertyMetaConstraints;
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getAllMetaConstraints() {
+	public List<MetaConstraint<?>> getAllMetaConstraints() {
 		return allMetaConstraints;
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getDirectClassMetaConstraints() {
+	public List<MetaConstraint<?>> getDirectClassMetaConstraints() {
 		return directClassMetaConstraints;
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getDirectPropertyMetaConstraints() {
+	public List<MetaConstraint<?>> getDirectPropertyMetaConstraints() {
 		return directPropertyMetaConstraints;
 	}
 
 	@Override
-	public Set<MetaConstraint<?>> getAllDirectMetaConstraints() {
+	public List<MetaConstraint<?>> getAllDirectMetaConstraints() {
 		return allDirectMetaConstraints;
 	}
 
@@ -465,7 +465,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		return trackingEnabled;
 	}
 
-	private static BeanDescriptor createBeanDescriptor(Class<?> beanClass, Set<MetaConstraint<?>> classMetaConstraints,
+	private static BeanDescriptor createBeanDescriptor(Class<?> beanClass, List<MetaConstraint<?>> classMetaConstraints,
 			Map<String, PropertyMetaData> propertyMetaDataMap, Map<Signature, ExecutableMetaData> executableMetaDataMap,
 			boolean defaultGroupSequenceRedefined,
 			List<Class<?>> resolvedDefaultGroupSequence) {
@@ -498,7 +498,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		);
 	}
 
-	private static Set<ConstraintDescriptorImpl<?>> getClassLevelConstraintsAsDescriptors(Set<MetaConstraint<?>> constraints) {
+	private static Set<ConstraintDescriptorImpl<?>> getClassLevelConstraintsAsDescriptors(List<MetaConstraint<?>> constraints) {
 		return constraints.stream()
 				.map( MetaConstraint::getDescriptor )
 				.collect( Collectors.toSet() );
@@ -590,7 +590,7 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 		return context;
 	}
 
-	private Set<MetaConstraint<?>> getDirectConstraints(Set<MetaConstraint<?>> metaConstraints) {
+	private List<MetaConstraint<?>> getDirectConstraints(Set<MetaConstraint<?>> metaConstraints) {
 		Set<MetaConstraint<?>> constraints = newHashSet();
 
 		Set<Class<?>> classAndInterfaces = newHashSet();
@@ -605,7 +605,13 @@ public final class BeanMetaDataImpl<T> implements BeanMetaData<T> {
 			}
 		}
 
-		return CollectionHelper.toImmutableSet( constraints );
+		return indexedConstraints( constraints );
+	}
+
+	private static List<MetaConstraint<?>> indexedConstraints(Set<MetaConstraint<?>> constraints) {
+		// Metadata builders deduplicate declarations in sets. Freeze the final set's iteration order once
+		// so validation can traverse it by index without allocating an iterator for each bean and group.
+		return List.copyOf( constraints );
 	}
 
 	private static int countConstraintDeclaringInterfaces(Set<MetaConstraint<?>> metaConstraints) {

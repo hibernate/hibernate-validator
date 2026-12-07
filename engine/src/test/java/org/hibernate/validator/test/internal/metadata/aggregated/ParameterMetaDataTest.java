@@ -82,9 +82,9 @@ public class ParameterMetaDataTest {
 		assertTrue( parameterMetaData.isConstrained() );
 		assertEquals( 1, parameterMetaData.getIndex() );
 		assertEquals( "lastName", parameterMetaData.getName() );
-		assertThat( parameterMetaData ).hasSize( 1 );
+		assertThat( parameterMetaData.getAllConstraints() ).hasSize( 1 );
 		assertEquals( NotNull.class,
-				parameterMetaData.iterator().next().getDescriptor().getAnnotation().annotationType() );
+				parameterMetaData.getAllConstraints().get( 0 ).getDescriptor().getAnnotation().annotationType() );
 	}
 
 	@Test
@@ -98,7 +98,7 @@ public class ParameterMetaDataTest {
 		assertTrue( parameterMetaData.isConstrained() );
 		assertEquals( 0, parameterMetaData.getIndex() );
 		assertEquals( "customer", parameterMetaData.getName() );
-		assertThat( parameterMetaData ).isEmpty();
+		assertThat( parameterMetaData.getAllConstraints() ).isEmpty();
 	}
 
 	@Test
@@ -147,9 +147,9 @@ public class ParameterMetaDataTest {
 
 		assertEquals( 0, parameterMetaData.getIndex() );
 		assertEquals( "good", parameterMetaData.getName(), "Parameter name from Service should be used, nor ServiceImpl" );
-		assertThat( parameterMetaData ).hasSize( 1 );
+		assertThat( parameterMetaData.getAllConstraints() ).hasSize( 1 );
 		assertEquals( NotNull.class,
-				parameterMetaData.iterator().next().getDescriptor().getAnnotation().annotationType() );
+				parameterMetaData.getAllConstraints().get( 0 ).getDescriptor().getAnnotation().annotationType() );
 	}
 
 	private interface Service {
