@@ -12,8 +12,7 @@ for the release workflow.
 ## Identify the cut
 
 - Use the release tag supplied by the maintainer and derive the maintenance branch
-  name from its major and minor version. Jenkins should already have released from
-  `main` and set `DEVELOPMENT_VERSION` to the next series snapshot.
+  name from its major and minor version. Release from `main` first and verify its next development version.
 - Fetch the tag and upstream `main`. Verify that the tag resolves to the release
   commit on upstream `main`, the tagged root POM matches the tag, and upstream
   `main` has the intended next-series snapshot. Use that upstream state as the
@@ -42,11 +41,7 @@ for the release workflow.
    The script takes its workspace from `WORKSPACE` when set and otherwise uses
    the current directory. Run it with the maintenance worktree as its workspace.
    It creates the version commit with `git commit -a`.
-3. Configure `jenkins/release/Jenkinsfile` for the tag type. For Final, enable
-   `RELEASE_ON_SCHEDULE`, the `FULLY_AUTOMATIC` parameter, and the associated
-   validation stage. For CR, Beta, and Alpha, keep scheduling disabled and
-   the automatic parameter and stage inactive. Commit any Jenkins changes locally
-   after the version commit.
+3. Review branch scheduling in the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md).
 4. Preserve the outgoing series' migration and What's New guides. Check that the
    root POM's `previous.stable` points to the latest Final in the series preceding
    the maintenance series. Commit any baseline correction locally.
