@@ -130,6 +130,7 @@
                                     <manifestEntries>
                                         <Implementation-Title>${beanvalidation-impl.name}</Implementation-Title>
                                         <Implementation-Version>${beanvalidation-impl.version}</Implementation-Version>
+                                        <Multi-Release>true</Multi-Release>
                                     </manifestEntries>
                                 </transformer>
                             </transformers>
