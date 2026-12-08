@@ -705,6 +705,7 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 
 		@Override
 		public void value(String nodeName, Object value) {
+			valueContext.getPropertyPath().getLeafNode().clearIterableSelector();
 			doValidate( value, nodeName );
 		}
 
