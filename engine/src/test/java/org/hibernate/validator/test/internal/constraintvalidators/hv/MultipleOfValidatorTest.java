@@ -1,10 +1,21 @@
 package org.hibernate.validator.test.internal.constraintvalidators.hv;
 
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertNoViolations;
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertThat;
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.violationOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
+import java.util.Set;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+
+import org.hibernate.validator.HibernateValidator;
+import org.hibernate.validator.HibernateValidatorConfiguration;
+import org.hibernate.validator.cfg.ConstraintMapping;
+import org.hibernate.validator.cfg.defs.MultipleOfDef;
 import org.hibernate.validator.constraints.MultipleOf;
 import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForBigInteger;
 import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForByte;
@@ -12,6 +23,7 @@ import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValida
 import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForLong;
 import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForShort;
 import org.hibernate.validator.internal.util.annotation.ConstraintAnnotationDescriptor;
+import org.hibernate.validator.testutils.ValidatorUtil;
 
 import org.junit.jupiter.api.Test;
 
@@ -98,6 +110,30 @@ public class MultipleOfValidatorTest {
 		assertFalse( validator.isValid( BigInteger.valueOf( 7 ), null ) );
 	}
 
+	// --- programmatic definition ---
+
+	@Test
+	public void testProgrammaticDefinition() {
+		HibernateValidatorConfiguration config = ValidatorUtil.getConfiguration( HibernateValidator.class );
+		ConstraintMapping mapping = config.createConstraintMapping();
+		mapping.type( Bar.class )
+				.field( "value" )
+				.constraint( new MultipleOfDef().value( 3 ) );
+		config.addMapping( mapping );
+		Validator programmaticValidator = config.buildValidatorFactory().getValidator();
+
+		Set<ConstraintViolation<Bar>> violations = programmaticValidator.validate( new Bar( 9 ) );
+		assertNoViolations( violations );
+
+		violations = programmaticValidator.validate( new Bar( null ) );
+		assertNoViolations( violations );
+
+		violations = programmaticValidator.validate( new Bar( 7 ) );
+		assertThat( violations ).containsOnlyViolations(
+				violationOf( MultipleOf.class )
+		);
+	}
+
 	// --- factory methods ---
 
 	private MultipleOfValidatorForInteger getMultipleOfValidatorForInteger(long value) {
@@ -135,5 +171,14 @@ public class MultipleOfValidatorTest {
 				new ConstraintAnnotationDescriptor.Builder<>( MultipleOf.class );
 		builder.setAttribute( "value", value );
 		return builder.build().getAnnotation();
+	}
+
+	private static class Bar {
+
+		private final Integer value;
+
+		public Bar(Integer value) {
+			this.value = value;
+		}
 	}
 }
