@@ -12,8 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import jakarta.validation.metadata.ContainerElementTypeDescriptor;
 import jakarta.validation.metadata.GroupConversionDescriptor;
@@ -23,7 +21,6 @@ import org.hibernate.validator.internal.metadata.descriptor.ConstraintDescriptor
 import org.hibernate.validator.internal.metadata.descriptor.ContainerElementTypeDescriptorImpl;
 import org.hibernate.validator.internal.metadata.location.ConstraintLocation;
 import org.hibernate.validator.internal.metadata.location.TypeArgumentConstraintLocation;
-import org.hibernate.validator.internal.util.CollectionHelper;
 import org.hibernate.validator.internal.util.TypeVariables;
 import org.hibernate.validator.internal.util.stereotypes.Immutable;
 
@@ -39,9 +36,9 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 	private final String name;
 	private final Type type;
 	@Immutable
-	private final Set<MetaConstraint<?>> directConstraints;
+	private final List<MetaConstraint<?>> directConstraints;
 	@Immutable
-	private final Set<MetaConstraint<?>> containerElementsConstraints;
+	private final List<MetaConstraint<?>> containerElementsConstraints;
 	@Immutable
 	private final List<MetaConstraint<?>> allConstraints;
 	private final boolean isCascading;
@@ -51,11 +48,19 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 			boolean isConstrained) {
 		this.name = name;
 		this.type = type;
-		this.directConstraints = CollectionHelper.toImmutableSet( directConstraints );
-		this.containerElementsConstraints = CollectionHelper.toImmutableSet( containerElementsConstraints );
-		Set<MetaConstraint<?>> allConstraints = Stream.concat( directConstraints.stream(), containerElementsConstraints.stream() )
-				.collect( Collectors.toSet() );
-		this.allConstraints = List.copyOf( allConstraints );
+		this.directConstraints = List.copyOf( directConstraints );
+		this.containerElementsConstraints = List.copyOf( containerElementsConstraints );
+		if ( containerElementsConstraints.isEmpty() ) {
+			this.allConstraints = this.directConstraints;
+		}
+		else if ( directConstraints.isEmpty() ) {
+			this.allConstraints = this.containerElementsConstraints;
+		}
+		else {
+			Set<MetaConstraint<?>> combined = new HashSet<>( directConstraints );
+			combined.addAll( containerElementsConstraints );
+			this.allConstraints = List.copyOf( combined );
+		}
 		this.isCascading = isCascading;
 		this.isConstrained = isConstrained;
 	}
@@ -84,11 +89,11 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 		return allConstraints;
 	}
 
-	public Set<MetaConstraint<?>> getDirectConstraints() {
+	public List<MetaConstraint<?>> getDirectConstraints() {
 		return directConstraints;
 	}
 
-	public Set<MetaConstraint<?>> getContainerElementsConstraints() {
+	public List<MetaConstraint<?>> getContainerElementsConstraints() {
 		return containerElementsConstraints;
 	}
 
@@ -153,7 +158,7 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 	}
 
 	protected Set<ContainerElementTypeDescriptor> asContainerElementTypeDescriptors(
-			Set<MetaConstraint<?>> containerElementsConstraints, CascadingMetaData cascadingMetaData,
+			List<MetaConstraint<?>> containerElementsConstraints, CascadingMetaData cascadingMetaData,
 			boolean defaultGroupSequenceRedefined, List<Class<?>> defaultGroupSequence) {
 
 		return asContainerElementTypeDescriptors( type,
@@ -207,10 +212,11 @@ public abstract class AbstractConstraintMetaData implements ConstraintMetaData {
 
 		private Set<GroupConversionDescriptor> groupConversionDescriptors = new HashSet<>();
 
-		private static ContainerElementMetaDataTree of(CascadingMetaData cascadingMetaData, Set<MetaConstraint<?>> containerElementsConstraints) {
+		private static ContainerElementMetaDataTree of(CascadingMetaData cascadingMetaData, List<MetaConstraint<?>> containerElementsConstraints) {
 			ContainerElementMetaDataTree containerElementMetaConstraintTree = new ContainerElementMetaDataTree();
 
-			for ( MetaConstraint<?> constraint : containerElementsConstraints ) {
+			for ( int i = 0; i < containerElementsConstraints.size(); i++ ) {
+				MetaConstraint<?> constraint = containerElementsConstraints.get( i );
 				ConstraintLocation currentLocation = constraint.getLocation();
 				List<TypeVariable<?>> constraintPath = new ArrayList<>();
 				while ( currentLocation instanceof TypeArgumentConstraintLocation ) {
