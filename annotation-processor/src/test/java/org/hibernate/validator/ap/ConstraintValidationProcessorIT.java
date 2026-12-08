@@ -32,6 +32,7 @@ import org.hibernate.validator.ap.testmodel.ModelWithJavaMoneyTypes;
 import org.hibernate.validator.ap.testmodel.ModelWithJodaTypes;
 import org.hibernate.validator.ap.testmodel.ModelWithKorRRNConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithLowerCaseConstraints;
+import org.hibernate.validator.ap.testmodel.ModelWithMultipleOfConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithNormalizedConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithNotCompromisedConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithNullOrNotBlankConstraints;
@@ -880,6 +881,24 @@ public class ConstraintValidationProcessorIT extends ConstraintValidationProcess
 				diagnostics,
 				new DiagnosticExpectation( Kind.ERROR, 13 ),
 				new DiagnosticExpectation( Kind.ERROR, 16 )
+		);
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2320")
+	public void multipleOfConstraints() {
+		File[] sourceFiles = new File[] {
+				compilerHelper.getSourceFile( ModelWithMultipleOfConstraints.class )
+		};
+
+		boolean compilationResult =
+				compilerHelper.compile( new ConstraintValidationProcessor(), diagnostics, false, true, sourceFiles );
+
+		assertFalse( compilationResult );
+		assertThatDiagnosticsMatch(
+				diagnostics,
+				new DiagnosticExpectation( Kind.ERROR, 18 ),
+				new DiagnosticExpectation( Kind.ERROR, 21 )
 		);
 	}
 

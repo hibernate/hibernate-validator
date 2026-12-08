@@ -82,6 +82,7 @@ public class TypeNames {
 		public static final String LUHN_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".LuhnCheck";
 		public static final String MOD_10_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".Mod10Check";
 		public static final String MOD_11_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".Mod11Check";
+		public static final String MULTIPLE_OF = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".MultipleOf";
 		public static final String CUIL_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".ar.CUIL";
 		public static final String CUIT_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".ar.CUIT";
 		public static final String TITULO_ELEITORAL_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".br.TituloEleitoral";
