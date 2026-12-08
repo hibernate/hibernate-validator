@@ -219,6 +219,17 @@ public class MutableNode
 		);
 	}
 
+	/** A plain extractor callback has no selector of its own. Enclosing selectors live on parent nodes. */
+	public void clearIterableSelector() {
+		if ( isIterable ) {
+			isIterable = false;
+			index = null;
+			key = null;
+			asString = null;
+			hashCode = -1;
+		}
+	}
+
 	public void makeIterable() {
 		this.isIterable = true;
 		this.index = null;

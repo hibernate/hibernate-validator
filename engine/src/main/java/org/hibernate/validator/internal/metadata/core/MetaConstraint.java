@@ -190,6 +190,7 @@ public class MetaConstraint<A extends Annotation> {
 
 		@Override
 		public void value(String nodeName, Object object) {
+			valueContext.getPropertyPath().getLeafNode().clearIterableSelector();
 			doValidate( object, nodeName );
 		}
 
