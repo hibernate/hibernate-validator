@@ -1,5 +1,6 @@
 package org.hibernate.validator.cfg.defs;
 
+import org.hibernate.validator.Incubating;
 import org.hibernate.validator.cfg.ConstraintDef;
 import org.hibernate.validator.constraints.MultipleOf;
 
@@ -8,6 +9,7 @@ import org.hibernate.validator.constraints.MultipleOf;
  * @author Koen Aers
  * @since 9.2
  */
+@Incubating
 public class MultipleOfDef extends ConstraintDef<MultipleOfDef, MultipleOf> {
 
 	public MultipleOfDef() {
