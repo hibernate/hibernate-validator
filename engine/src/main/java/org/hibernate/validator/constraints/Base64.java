@@ -29,13 +29,14 @@ import org.hibernate.validator.constraints.Base64.List;
  * instead. The two alphabets are not mixed: {@code -} and {@code _} are invalid in the default mode,
  * {@code +} and {@code /} are invalid in URL-safe mode.
  * <p>
- * The accepted values are the ones {@link java.util.Base64.Decoder} is able to decode:
+ * The validation rules are:
  * <ul>
- *     <li>Padding with {@code =} is optional; unpadded values are accepted. This deviates from
- *     RFC 4648 section 3.2, which requires padding unless explicitly stated otherwise by the
- *     specification referring to it. When padding is present, it must be correct.</li>
+ *     <li>Padding with {@code =} is controlled by {@link #padding()}. By default it is optional: unpadded
+ *     values are accepted, as RFC 4648 section 3.2 allows when the specification referring to it explicitly
+ *     says so. Use {@link Padding#REQUIRED} for strict RFC 4648 values, or {@link Padding#FORBIDDEN} when
+ *     padding must be omitted. When padding is present and allowed, it must be correct.</li>
  *     <li>Line separators, whitespace and any other character outside the selected alphabet are rejected,
- *     as recommended by RFC 4648 section 3.3. This includes any character above {@code U+00FF}.</li>
+ *     as recommended by RFC 4648 section 3.3. This includes any non-ASCII character.</li>
  *     <li>A dangling final unit consisting of a single character is rejected.</li>
  *     <li>Non-zero unused bits in the final unit (e.g. {@code QR==} instead of {@code QQ==}) are accepted,
  *     so the canonical encoding of the decoded bytes is not guaranteed.</li>
@@ -69,6 +70,37 @@ public @interface Base64 {
 	 * against the "base64" alphabet of RFC 4648 section 4
 	 */
 	boolean urlSafe() default false;
+
+	/**
+	 * @return how the {@code =} padding of the final unit is handled; {@link Padding#OPTIONAL} by default
+	 *
+	 * @see Padding
+	 */
+	Padding padding() default Padding.OPTIONAL;
+
+	/**
+	 * Handling of the {@code =} padding completing the final unit of 4 characters, as described in
+	 * RFC 4648 section 3.2.
+	 */
+	enum Padding {
+
+		/**
+		 * Padding must be present whenever the final unit is incomplete, as required by RFC 4648 unless the
+		 * specification referring to it states otherwise. {@code TQ==} is valid, {@code TQ} is not.
+		 */
+		REQUIRED,
+
+		/**
+		 * Padding may be present or omitted; when present it must be correct. Both {@code TQ==} and
+		 * {@code TQ} are valid.
+		 */
+		OPTIONAL,
+
+		/**
+		 * Padding must be omitted. {@code TQ} is valid, {@code TQ==} is not.
+		 */
+		FORBIDDEN
+	}
 
 	/**
 	 * Defines several {@code @Base64} annotations on the same element.

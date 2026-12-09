@@ -21,4 +21,9 @@ public class Base64Def extends ConstraintDef<Base64Def, Base64> {
 		addParameter( "urlSafe", urlSafe );
 		return this;
 	}
+
+	public Base64Def padding(Base64.Padding padding) {
+		addParameter( "padding", padding );
+		return this;
+	}
 }
