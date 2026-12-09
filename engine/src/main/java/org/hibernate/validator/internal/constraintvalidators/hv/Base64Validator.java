@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.Base64;
 
 /**
  * Checks that the character sequence is a valid Base64 encoded string, using either the basic or the
- * URL and Filename safe alphabet of RFC 4648.
+ * URL and Filename safe alphabet of RFC 4648, with required, optional or forbidden padding.
  * <p>
  * The value is checked in a single pass over its characters; it is neither copied nor decoded.
  *
@@ -19,6 +19,7 @@ public class Base64Validator implements ConstraintValidator<Base64, CharSequence
 
 	private char char62;
 	private char char63;
+	private Base64.Padding padding;
 
 	@Override
 	public void initialize(Base64 constraintAnnotation) {
@@ -30,6 +31,7 @@ public class Base64Validator implements ConstraintValidator<Base64, CharSequence
 			char62 = '+';
 			char63 = '/';
 		}
+		padding = constraintAnnotation.padding();
 	}
 
 	@Override
@@ -52,8 +54,17 @@ public class Base64Validator implements ConstraintValidator<Base64, CharSequence
 		int finalUnitLength = dataLength % 4;
 
 		if ( dataLength == length ) {
-			// no padding: only a dangling single character cannot be decoded
-			return finalUnitLength != 1;
+			// no padding: a dangling single character cannot be decoded, and any other incomplete final unit
+			// is only valid when padding is not required
+			if ( finalUnitLength == 0 ) {
+				return true;
+			}
+			return finalUnitLength != 1 && padding != Base64.Padding.REQUIRED;
+		}
+
+		if ( padding == Base64.Padding.FORBIDDEN ) {
+			// whatever follows the data characters is either padding or an illegal character: both are rejected
+			return false;
 		}
 
 		// anything after the data characters must be exactly the padding completing the final unit

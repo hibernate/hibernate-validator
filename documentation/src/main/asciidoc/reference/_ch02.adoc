@@ -729,7 +729,7 @@ With one exception also these constraints apply to the field/property level, onl
         Supported data types::: `CharSequence`
         Hibernate metadata impact::: None
 
-`@Base64(urlSafe=)`:: Checks that the annotated character sequence is a valid Base64 encoded string as defined by https://www.rfc-editor.org/rfc/rfc4648[RFC 4648]. By default the standard alphabet (`+` and `/`) is expected; when `urlSafe` is `true`, the URL and Filename safe alphabet (`-` and `_`) is expected instead. Padding is optional, but must be correct when present. Whitespace, line separators and characters outside the selected alphabet are rejected. Non-zero unused bits in the final unit are accepted. `null` values and empty character sequences are considered valid.
+`@Base64(urlSafe=, padding=)`:: Checks that the annotated character sequence is a valid Base64 encoded string as defined by https://www.rfc-editor.org/rfc/rfc4648[RFC 4648]. By default the standard alphabet (`+` and `/`) is expected; when `urlSafe` is `true`, the URL and Filename safe alphabet (`-` and `_`) is expected instead. `padding` controls the `=` padding: `OPTIONAL` (default) accepts both padded and unpadded values, `REQUIRED` enforces padding as RFC 4648 does by default, `FORBIDDEN` rejects it. When present, padding must be correct. Whitespace, line separators and characters outside the selected alphabet are rejected. Non-zero unused bits in the final unit are accepted. `null` values and empty character sequences are considered valid.
         Supported data types::: `CharSequence`
         Hibernate metadata impact::: None
 

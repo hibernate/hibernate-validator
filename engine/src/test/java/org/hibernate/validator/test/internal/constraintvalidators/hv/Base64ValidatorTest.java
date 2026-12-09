@@ -35,9 +35,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class Base64ValidatorTest {
 
 	private static Base64Validator validator(boolean urlSafe) {
+		return validator( urlSafe, Base64.Padding.OPTIONAL );
+	}
+
+	private static Base64Validator validator(boolean urlSafe, Base64.Padding padding) {
 		ConstraintAnnotationDescriptor.Builder<Base64> descriptorBuilder =
 				new ConstraintAnnotationDescriptor.Builder<>( Base64.class );
 		descriptorBuilder.setAttribute( "urlSafe", urlSafe );
+		descriptorBuilder.setAttribute( "padding", padding );
 		Base64Validator validator = new Base64Validator();
 		validator.initialize( descriptorBuilder.build().getAnnotation() );
 		return validator;
@@ -126,6 +131,34 @@ public class Base64ValidatorTest {
 		assertFalse( validator( true ).isValid( value, null ) );
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "", "TWFu", "TQ==", "TWE=", "TWFuTQ==" })
+	public void paddedOrCompleteIsValidWhenPaddingRequired(String value) {
+		assertTrue( validator( false, Base64.Padding.REQUIRED ).isValid( value, null ) );
+		assertTrue( validator( true, Base64.Padding.REQUIRED ).isValid( value, null ) );
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "TQ", "TWE", "TWFuTQ", "TQ=", "TWE==", "T" })
+	public void missingOrMalformedPaddingIsInvalidWhenPaddingRequired(String value) {
+		assertFalse( validator( false, Base64.Padding.REQUIRED ).isValid( value, null ) );
+		assertFalse( validator( true, Base64.Padding.REQUIRED ).isValid( value, null ) );
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", "TWFu", "TQ", "TWE", "TWFuTQ" })
+	public void unpaddedIsValidWhenPaddingForbidden(String value) {
+		assertTrue( validator( false, Base64.Padding.FORBIDDEN ).isValid( value, null ) );
+		assertTrue( validator( true, Base64.Padding.FORBIDDEN ).isValid( value, null ) );
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "TQ==", "TWE=", "TWFuTQ==", "TWFu=", "=", "T", "TWF!" })
+	public void paddingIsInvalidWhenPaddingForbidden(String value) {
+		assertFalse( validator( false, Base64.Padding.FORBIDDEN ).isValid( value, null ) );
+		assertFalse( validator( true, Base64.Padding.FORBIDDEN ).isValid( value, null ) );
+	}
+
 	@Test
 	public void testProgrammaticDefinition() throws Exception {
 		HibernateValidatorConfiguration config = ValidatorUtil.getConfiguration( HibernateValidator.class );
@@ -134,20 +167,26 @@ public class Base64ValidatorTest {
 				.field( "standard" )
 				.constraint( new Base64Def() )
 				.field( "urlSafe" )
-				.constraint( new Base64Def().urlSafe( true ) );
+				.constraint( new Base64Def().urlSafe( true ) )
+				.field( "required" )
+				.constraint( new Base64Def().padding( Base64.Padding.REQUIRED ) )
+				.field( "forbidden" )
+				.constraint( new Base64Def().urlSafe( true ).padding( Base64.Padding.FORBIDDEN ) );
 		config.addMapping( mapping );
 		Validator programmaticValidator = config.buildValidatorFactory().getValidator();
 
-		Set<ConstraintViolation<Foo>> violations = programmaticValidator.validate( new Foo( "+/8=", "-_8=" ) );
+		Set<ConstraintViolation<Foo>> violations = programmaticValidator.validate( new Foo( "+/8=", "-_8=", "TQ==", "-_8" ) );
 		assertNoViolations( violations );
 
-		violations = programmaticValidator.validate( new Foo( null, null ) );
+		violations = programmaticValidator.validate( new Foo( null, null, null, null ) );
 		assertNoViolations( violations );
 
-		violations = programmaticValidator.validate( new Foo( "-_8=", "+/8=" ) );
+		violations = programmaticValidator.validate( new Foo( "-_8=", "+/8=", "TQ", "-_8=" ) );
 		assertThat( violations ).containsOnlyViolations(
 				violationOf( Base64.class ).withPropertyPath( pathWith().property( "standard" ) ),
-				violationOf( Base64.class ).withPropertyPath( pathWith().property( "urlSafe" ) )
+				violationOf( Base64.class ).withPropertyPath( pathWith().property( "urlSafe" ) ),
+				violationOf( Base64.class ).withPropertyPath( pathWith().property( "required" ) ),
+				violationOf( Base64.class ).withPropertyPath( pathWith().property( "forbidden" ) )
 		);
 	}
 
@@ -157,9 +196,15 @@ public class Base64ValidatorTest {
 
 		private final String urlSafe;
 
-		public Foo(String standard, String urlSafe) {
+		private final String required;
+
+		private final String forbidden;
+
+		public Foo(String standard, String urlSafe, String required, String forbidden) {
 			this.standard = standard;
 			this.urlSafe = urlSafe;
+			this.required = required;
+			this.forbidden = forbidden;
 		}
 	}
 }
