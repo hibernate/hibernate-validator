@@ -9,11 +9,16 @@ import java.util.Set;
 
 import jakarta.validation.Configuration;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
+import org.hibernate.validator.HibernateValidator;
 import org.hibernate.validator.constraints.Range;
 import org.hibernate.validator.constraints.time.DurationMax;
 import org.hibernate.validator.constraints.time.DurationMin;
@@ -44,6 +49,25 @@ public class MessageInterpolationWithDefaultBundleTest {
 	@AfterAll
 	public void restoreDefaultLocale() {
 		Locale.setDefault( defaultLocale );
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2324")
+	public void testKazakhMessages() {
+		try ( ValidatorFactory factory = Validation.byProvider( HibernateValidator.class )
+				.configure()
+				.defaultLocale( Locale.forLanguageTag( "kk" ) )
+				.buildValidatorFactory() ) {
+			Validator validator = factory.getValidator();
+			assertThat( validator.validate( new KazakhMessageSample( " ", "foo" ) ) ).containsOnlyViolations(
+					violationOf( NotBlank.class ).withMessage( "кемінде бір бос орын емес таңба болуы керек" ),
+					violationOf( Size.class ).withMessage( "өлшемі кемінде 5, ең көбі 10 болуы керек" ),
+					violationOf( Email.class ).withMessage( "электрондық пошта мекенжайының пішімі дұрыс болуы керек" )
+			);
+		}
+	}
+
+	private record KazakhMessageSample(@NotBlank @Size(min = 5, max = 10) String name, @Email String email) {
 	}
 
 	@Test
