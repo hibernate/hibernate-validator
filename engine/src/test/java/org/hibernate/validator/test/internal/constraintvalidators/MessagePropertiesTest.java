@@ -79,6 +79,7 @@ import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.UUID;
 import org.hibernate.validator.constraints.UniqueElements;
 import org.hibernate.validator.constraints.UpperCase;
+import org.hibernate.validator.constraints.WordCount;
 import org.hibernate.validator.constraints.ar.CUIL;
 import org.hibernate.validator.constraints.ar.CUIT;
 import org.hibernate.validator.constraints.br.CNPJ;
@@ -234,7 +235,8 @@ public class MessagePropertiesTest {
 							violationOf( PasswordPolicy.class ),
 							violationOf( Alphabetic.class ),
 							violationOf( Alphanumeric.class ),
-							violationOf( Numeric.class )
+							violationOf( Numeric.class ),
+							violationOf( WordCount.class )
 					);
 
 			collectInvalidMessages( locale, invalidMessages, violations );
@@ -487,6 +489,9 @@ public class MessagePropertiesTest {
 
 		@Numeric
 		private String numeric = "invalid1";
+
+		@WordCount(min = 3)
+		private String wordCount = "single";
 
 		@SuppressWarnings("unused")
 		private boolean scriptAssert = false;
