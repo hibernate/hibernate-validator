@@ -59,9 +59,7 @@ Once you trigger the CI job, it automatically pushes artifacts to the
   * Click the link "View in Issue Navigator" on the top right corner of the list.
   * Click the button with three dots on the top right corner of the screen and click "Bulk change all XX issues".
   * Use the "Transition" action to transition your issues from "Resolved" to "Closed".
-* Release the version on JIRA:
-  * Go to [the list of releases](https://hibernate.atlassian.net/projects/HV?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page)
-  * Click "Release" next to the version to release.
+* Leave the Jira version unreleased. The publishing workflow marks it released after Maven Central promotion.
 * Do *not* update the repository (in particular changelog.md and README.md), 
   the release job does it for you.
 Open [Publish release or snapshot](https://github.com/hibernate/hibernate-validator/actions/workflows/publish.yml),
