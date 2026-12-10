@@ -46,6 +46,7 @@ import org.hibernate.validator.ap.testmodel.ModelWithTrimmedConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUUIDConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUniqueElementsConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUpperCaseConstraints;
+import org.hibernate.validator.ap.testmodel.ModelWithWordCountConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithoutConstraints;
 import org.hibernate.validator.ap.testmodel.MultipleConstraintsOfSameType;
 import org.hibernate.validator.ap.testmodel.ValidationUsingAtValidAnnotation;
@@ -872,6 +873,24 @@ public class ConstraintValidationProcessorIT extends ConstraintValidationProcess
 	public void numericConstraints() {
 		File[] sourceFiles = new File[] {
 				compilerHelper.getSourceFile( ModelWithNumericConstraints.class )
+		};
+
+		boolean compilationResult =
+				compilerHelper.compile( new ConstraintValidationProcessor(), diagnostics, false, true, sourceFiles );
+
+		assertFalse( compilationResult );
+		assertThatDiagnosticsMatch(
+				diagnostics,
+				new DiagnosticExpectation( Kind.ERROR, 13 ),
+				new DiagnosticExpectation( Kind.ERROR, 16 )
+		);
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2323")
+	public void wordCountConstraints() {
+		File[] sourceFiles = new File[] {
+				compilerHelper.getSourceFile( ModelWithWordCountConstraints.class )
 		};
 
 		boolean compilationResult =
