@@ -48,6 +48,7 @@ jobs:
       contents: read
     with:
       initial-build-runner-property: RUNNER_INITIAL
+      # The jdk label adds all nightly compatibility variants below; jdk-<version> adds one.
       matrix-json: >-
         [
           { "name": "JDK", "java-test-version": 8, "runner-property": "RUNNER_JDK" },
@@ -58,4 +59,6 @@ jobs:
           { "name": "Sig test",
             "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests",
             "maven-java-version": 8 }
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-8')) && ', {"name": "Validation TCK - in-container", "java-test-version": 8, "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer", "runner-property": "RUNNER_TCK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-11')) && ', {"name": "Validation TCK - in-container", "java-test-version": 11, "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer", "runner-property": "RUNNER_TCK"}' || '' }}
         ]
