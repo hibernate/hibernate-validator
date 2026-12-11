@@ -84,7 +84,7 @@ jobs:
     steps:
       - name: Set up RunsOn
         if: ${{ contains(github.event.repository.custom_properties[inputs.initial-build-runner-property], 'runs-on') && github.repository == 'hibernate/hibernate-validator' }}
-        uses: runs-on/action@284bff869d4a825f778ac7c38e50f1e31ef198fd # v2.6.0
+        uses: runs-on/action@4a3bfc79f21a9b97e972e2ba75a2b0b1e9688670 # v2.7.1
       - name: Load Develocity credential
         id: credentials
         uses: hibernate/.github/actions/load-ci-credentials@932c3edd9834c9d0571ce24df3fcf2fa809a060d
@@ -196,7 +196,7 @@ jobs:
     steps:
       - name: Set up RunsOn
         if: ${{ contains(github.event.repository.custom_properties[inputs.checks-runner-property], 'runs-on') && github.repository == 'hibernate/hibernate-validator' }}
-        uses: runs-on/action@284bff869d4a825f778ac7c38e50f1e31ef198fd # v2.6.0
+        uses: runs-on/action@4a3bfc79f21a9b97e972e2ba75a2b0b1e9688670 # v2.7.1
       - name: Load Develocity credential
         id: credentials
         uses: hibernate/.github/actions/load-ci-credentials@932c3edd9834c9d0571ce24df3fcf2fa809a060d
@@ -274,7 +274,7 @@ jobs:
         run: git config --global core.longpaths true
       - name: Set up RunsOn
         if: ${{ contains(github.event.repository.custom_properties[matrix.runner-property] || '', 'runs-on') && github.repository == 'hibernate/hibernate-validator' }}
-        uses: runs-on/action@284bff869d4a825f778ac7c38e50f1e31ef198fd # v2.6.0
+        uses: runs-on/action@4a3bfc79f21a9b97e972e2ba75a2b0b1e9688670 # v2.7.1
       - name: Load Develocity credential
         id: credentials
         uses: hibernate/.github/actions/load-ci-credentials@932c3edd9834c9d0571ce24df3fcf2fa809a060d
