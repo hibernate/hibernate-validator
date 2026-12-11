@@ -21,10 +21,8 @@ jobs:
       matrix-json: >-
         [
           { "name": "Validation TCK - in-container", "java-test-version": 8,
-            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer" },
           { "name": "Validation TCK - in-container", "java-test-version": 11,
-            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "maven-args": "-pl :hibernate-validator-tck-runner -Dincontainer" },
           { "name": "Documentation PDF", "full-build": true, "maven-args": "-Pdocumentation-pdf -DskipTests" }
         ]
