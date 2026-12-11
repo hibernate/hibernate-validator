@@ -871,6 +871,11 @@ include::{sourcedir}/org/hibernate/validator/referenceguide/chapter12/gettersele
 
 To make Hibernate Validator treat such methods as properties, a custom `GetterPropertySelectionStrategy`
 should be configured.
+Hibernate Validator can discover the same getter while building metadata for different classes in a hierarchy.
+For the lifetime of the `ValidatorFactory`, the strategy must return the same optional property name
+for the same executable and the same candidate method names in the same order for the same property.
+A strategy may cache these results.
+
 In this particular case, a possible implementation of the strategy would be:
 
 .Custom `GetterPropertySelectionStrategy` implementation
