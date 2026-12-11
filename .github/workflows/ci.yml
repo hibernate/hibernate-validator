@@ -47,14 +47,14 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
       matrix-json: >-
         [
-          { "name": "JDK", "java-test-version": 8 },
-          { "name": "JDK", "java-test-version": 11 },
+          { "name": "JDK", "java-test-version": 8, "runner-property": "RUNNER_JDK" },
+          { "name": "JDK", "java-test-version": 11, "runner-property": "RUNNER_JDK" },
           { "name": "Validation TCK - in-container",
             "maven-args": "-am -pl :hibernate-validator-tck-runner -Dincontainer",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_TCK" },
           { "name": "Sig test",
             "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests",
             "maven-java-version": 8 }
