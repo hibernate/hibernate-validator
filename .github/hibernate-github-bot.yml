@@ -6,8 +6,8 @@ jira:
     - user: dependabot[bot]
       # Examples:
       # Bump some-dep-GAV from some-version to some-version in the build-dependencies group
-      # Bump the build-dependencies group with 2 updates
-      titlePattern: ".*Bump.*the (build-dependencies|workflow-actions) group.*+"
+      # [9.1] Bump the build-dependencies group with 2 updates
+      titlePattern: '(?:\[[^]]+\] )?Bump.*the (build-dependencies|workflow-actions) group.*+'
   ignoreFiles:
     # Git
     - ".git*"
@@ -51,7 +51,8 @@ licenseAgreement:
   enabled: true
   ignore:
     - user: dependabot[bot]
-      titlePattern: "Bump.*"
+      # Dependabot prefixes maintenance-branch PR titles with the target branch.
+      titlePattern: '(?:\[[^]]+\] )?Bump.*'
     # Members of this team already agreed to both LGPL and ASL2 for all their contributions.
     - team:
         name: license-agreement
