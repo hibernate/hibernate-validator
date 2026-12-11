@@ -22,8 +22,7 @@ import org.hibernate.validator.internal.util.logging.Log;
 import org.hibernate.validator.internal.util.logging.LoggerFactory;
 
 /**
- * Some reflection utility methods. Where necessary calls will be performed as {@code PrivilegedAction} which is necessary
- * for situations where a security manager is in place.
+ * Reflection utility methods.
  *
  * @author Hardy Ferentschik
  * @author Gunnar Morling

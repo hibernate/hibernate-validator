@@ -16,10 +16,6 @@ public final class GetDeclaredField {
 		return action( clazz, fieldName, false );
 	}
 
-	/**
-	 * Before using this method, you need to check the {@code HibernateValidatorPermission.ACCESS_PRIVATE_MEMBERS}
-	 * permission against the security manager.
-	 */
 	public static Field andMakeAccessible(Class<?> clazz, String fieldName) {
 		return action( clazz, fieldName, true );
 	}

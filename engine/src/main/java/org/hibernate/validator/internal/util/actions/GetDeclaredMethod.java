@@ -16,10 +16,6 @@ public final class GetDeclaredMethod {
 		return action( clazz, methodName, false, parameterTypes );
 	}
 
-	/**
-	 * Before using this method, you need to check the {@code HibernateValidatorPermission.ACCESS_PRIVATE_MEMBERS}
-	 * permission against the security manager.
-	 */
 	public static Method andMakeAccessible(Class<?> clazz, String methodName, Class<?>... parameterTypes) {
 		return action( clazz, methodName, true, parameterTypes );
 	}
