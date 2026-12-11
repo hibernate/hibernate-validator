@@ -48,23 +48,28 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
+      checks-runner-property: RUNNER_CHECKS
       run-sonar: true
       # See the matrix-json input description in build.yml for available fields.
       # JDK 17: baseline JDK version (we build with 25 but target 17)
       # Validation TCK - in-container: runs the TCK with WildFly in container mode
       # Sig test: Jakarta Validation API signature compatibility check
       # Windows: full build from scratch (no Linux containers available)
+      # The jdk label adds all nightly compatibility variants below; jdk-<version> adds one.
       matrix-json: >-
         [
           { "name": "JDK", "java-test-version": 17,
-            "runs-on": "runs-on/fleet=linux-standard/env=commonhaus" },
+            "runner-property": "RUNNER_JDK" },
           { "name": "Validation TCK - in-container",
             "maven-args": "-am -pl :hibernate-validator-tck-runner -Dincontainer -Dincontainer-prepared",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_TCK" },
           { "name": "Sig test", "coverage": false,
             "maven-args": "-pl :hibernate-validator-build-enforcer,:hibernate-validator-build-config,:hibernate-validator-tck-runner -Psigtest -DskipTests -Dno-build-cache" },
           { "name": "Windows", "full-build": true, "coverage": false,
-            "runs-on": "windows-latest" }
+            "runner-property": "RUNNER_WINDOWS" }
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-21')) && ', {"name": "JDK", "java-test-version": 21, "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-27')) && ', {"name": "JDK", "java-test-version": 27, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-28')) && ', {"name": "JDK", "java-test-version": 28, "java-test-from": "jdk.java.net", "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
         ]
     secrets: inherit
