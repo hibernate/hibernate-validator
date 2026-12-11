@@ -191,11 +191,7 @@ public class ValidatorFactoryNoELBootstrapTest {
 				throw new ClassNotFoundException();
 			}
 
-			// for all other classes we have to jump through some hoops
-
-			// load the class via the parent class loader
-			// if we have a class from the java name space we need to return it, since the security manager
-			// won't allow to redefine it
+			// Delegate platform classes and other shared classes to the parent loader.
 			for ( String prefix : PASS_THROUGH_PACKAGE_PREFIXES ) {
 				if ( className.startsWith( prefix ) ) {
 					return super.loadClass( className );

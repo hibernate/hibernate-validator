@@ -1,4 +1,4 @@
 /**
- * Implementations of PrivilegedAction in order to execute reflection operations in a security manager.
+ * Helpers for reflection, class loading and resource access.
  */
 package org.hibernate.validator.internal.util.actions;

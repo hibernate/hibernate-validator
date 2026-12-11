@@ -846,7 +846,6 @@
                             **/Messages_$bundle.java,
                             **/ConcurrentReferenceHashMap.java,
                             **/TypeHelper*.java,
-                            **/TckRunner.java,
                             <!-- checkstyle cannot process module-info files ...  -->
                             **/module-info.java
                         </excludes>

@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.Enumeration;
 
 /**
- * A {@code PrivilegedAction} wrapping around {@code ClassLoader.getResources(String)}.
+ * Looks up resources in a class loader.
  *
  * @author Hardy Ferentschik
  */
