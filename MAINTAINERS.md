@@ -64,16 +64,10 @@ Once you trigger the CI job, it automatically pushes artifacts to the
   * Click "Release" next to the version to release.
 * Do *not* update the repository (in particular changelog.md and README.md), 
   the release job does it for you.
-* Trigger the release on CI:
-  * Go to CI, to [the "hibernate-validator-release" CI job](https://ci.hibernate.org/job/hibernate-validator-release/).
-  * Click the "run" button (the green triangle on top of a clock, to the right) next to the branch you want to release.
-  * **Be careful** when filling the form with the build parameters.
-  * Note that for new branches where the job has never run, the first run will not ask for parameters and thus will fail:
-    that's expected, just run it again.
-* If the release option `RELEASE_PUBLISH_AUTOMATICALLY` was selected as `false`-- release the artifacts on the [Maven Central portal](https://central.sonatype.com/).
-    * Log into Maven Central. The credentials can be found on Bitwarden; ask a teammate if you don't have access.
-    * Click on the profile circle at the top right and pick "View Deployments".
-    * Find your deployment on the left and click "Publish".
+* Open [Publish release or snapshot](https://github.com/hibernate/hibernate-validator/actions/workflows/publish.yml),
+  select the maintenance branch, choose **Release**, and enter the version.
+  Select **Dry run** to rehearse the release. Follow the run summary for publishing progress.
+  See the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) for scheduling and recovery.
 
 ### Announcing the release
 
