@@ -124,6 +124,7 @@ public class MessagePropertiesTest {
 			Locale.forLanguageTag( "hu" ),
 			Locale.forLanguageTag( "it" ),
 			Locale.forLanguageTag( "ja" ),
+			Locale.forLanguageTag( "kk" ),
 			Locale.forLanguageTag( "ko" ),
 			Locale.forLanguageTag( "mn-MN" ),
 			Locale.forLanguageTag( "nl" ),
