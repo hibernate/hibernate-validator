@@ -20,7 +20,7 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 public class JavaFXClassLoadingTest {
 
 	/**
-	 * This class will be present in the TCCL because it is either part of the JDK (JDK 10-) or in the classpath (JDK 11+).
+	 * This class is available to the TCCL through the test classpath.
 	 */
 	private static final String JAVAFX_APPLICATION_CLASS = "javafx.beans.value.ObservableValue";
 

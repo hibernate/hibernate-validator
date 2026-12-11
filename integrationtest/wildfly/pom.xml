@@ -21,6 +21,8 @@
          -->
         <wildfly.actual.target-dir>${project.build.directory}/wildfly-patched/${wildfly.distribution.name}-${version.wildfly}</wildfly.actual.target-dir>
         <surefire.jvm.args.additional>-Duser.language=en -Duser.country=US</surefire.jvm.args.additional>
+        <!-- required by Arquillian to connect to the JMX interface of WildFly -->
+        <surefire.jvm.args.add-opens>--add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED</surefire.jvm.args.add-opens>
 
         <hibernate-validator-parent.path>../..</hibernate-validator-parent.path>
         <skip.wildfly.integration.test.hibernate.validator>false</skip.wildfly.integration.test.hibernate.validator>
@@ -247,19 +249,6 @@
             <id>reproducibility-check</id>
             <properties>
                 <skip.failsafe.execution>true</skip.failsafe.execution>
-            </properties>
-        </profile>
-        <profile>
-            <id>testWithJdk11+</id>
-            <activation>
-                <property>
-                    <name>java-version.test.release</name>
-                    <value>!8</value>
-                </property>
-            </activation>
-            <properties>
-                <!-- required by Arquillian to connect to the JMX interface of WildFly -->
-                <surefire.jvm.args.add-opens>--add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED</surefire.jvm.args.add-opens>
             </properties>
         </profile>
         <profile>
