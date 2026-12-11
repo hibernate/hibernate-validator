@@ -12,13 +12,6 @@ import javax.validation.ValidatorFactory;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
-import org.hibernate.validator.HibernateValidator;
-import org.hibernate.validator.PredefinedScopeHibernateValidator;
-import org.hibernate.validator.performance.cascaded.CascadedValidation;
-import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsAndCyclesValidation;
-import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsAndMoreConstraintsValidation;
-import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsValidation;
-
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -29,6 +22,13 @@ import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
+
+import org.hibernate.validator.HibernateValidator;
+import org.hibernate.validator.PredefinedScopeHibernateValidator;
+import org.hibernate.validator.performance.cascaded.CascadedValidation;
+import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsAndCyclesValidation;
+import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsAndMoreConstraintsValidation;
+import org.hibernate.validator.performance.cascaded.CascadedWithLotsOfItemsValidation;
 
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.Throughput)

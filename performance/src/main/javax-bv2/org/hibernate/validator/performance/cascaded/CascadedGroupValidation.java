@@ -37,7 +37,9 @@ import org.openjdk.jmh.annotations.Warmup;
 @Measurement(iterations = 5, time = 1)
 public class CascadedGroupValidation {
 	private interface First {}
+
 	private interface Second {}
+
 	private interface Third {}
 
 	@GroupSequence({ Second.class, Third.class })
