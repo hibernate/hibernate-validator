@@ -51,15 +51,21 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
+      checks-runner-property: RUNNER_CHECKS
       run-sonar: true
+      # The jdk label adds all nightly compatibility variants below; jdk-<version> adds one.
       matrix-json: >-
         [
           { "name": "Validation TCK - in-container",
             "maven-args": "-am -pl :hibernate-validator-tck-runner -Dincontainer -Dincontainer-prepared",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_TCK" },
           { "name": "Sig test", "coverage": false,
             "maven-args": "-pl :hibernate-validator-build-enforcer,:hibernate-validator-build-config,:hibernate-validator-tck-runner -Psigtest -DskipTests -Dno-build-cache" },
-          { "name": "Windows", "full-build": true, "coverage": false, "runs-on": "windows-latest" }
+          { "name": "Windows", "full-build": true, "coverage": false, "runner-property": "RUNNER_WINDOWS" }
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-17')) && ', {"name": "JDK", "java-test-version": 17, "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-23')) && ', {"name": "JDK", "java-test-version": 23, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-24')) && ', {"name": "JDK", "java-test-version": 24, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-25')) && ', {"name": "JDK", "java-test-version": 25, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
         ]
     secrets: inherit
