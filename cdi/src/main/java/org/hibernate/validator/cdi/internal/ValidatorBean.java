@@ -75,11 +75,6 @@ public class ValidatorBean implements Bean<Validator>, PassivationCapable {
 		return false;
 	}
 
-	// TODO to be removed once using CDI API 4.x
-	public boolean isNullable() {
-		return false;
-	}
-
 	@Override
 	public Validator create(CreationalContext<Validator> ctx) {
 		ValidatorFactory validatorFactory = createValidatorFactory();

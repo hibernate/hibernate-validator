@@ -36,11 +36,6 @@ public class CustomProxyBeanMetaDataClassNormalizer
 		return Collections.emptySet();
 	}
 
-	// TODO to be removed once using CDI API 4.x
-	public boolean isNullable() {
-		return false;
-	}
-
 	@Override
 	public BeanMetaDataClassNormalizer create(CreationalContext<BeanMetaDataClassNormalizer> creationalContext) {
 		return new CustomProxyBeanMetaDataClassNormalizer();
