@@ -48,6 +48,7 @@ jobs:
       contents: read
     with:
       initial-build-runner-property: RUNNER_INITIAL
+      # The jdk label adds all nightly compatibility variants below; jdk-<version> adds one.
       matrix-json: >-
         [
           { "name": "JDK", "java-test-version": 11, "runner-property": "RUNNER_JDK" },
@@ -56,4 +57,9 @@ jobs:
             "runner-property": "RUNNER_TCK" },
           { "name": "Sig test",
             "maven-args": "-pl :hibernate-validator-tck-runner -Psigtest -Denforcer.skip=true -Dcheckstyle.skip=true -DskipTests" }
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-21')) && ', {"name": "JDK", "java-test-version": 21, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-22')) && ', {"name": "JDK", "java-test-version": 22, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-23')) && ', {"name": "JDK", "java-test-version": 23, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-24')) && ', {"name": "JDK", "java-test-version": 24, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-25')) && ', {"name": "JDK", "java-test-version": 25, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
         ]
