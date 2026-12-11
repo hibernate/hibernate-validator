@@ -19,10 +19,11 @@ public class CustomProxyBeanMetaDataClassNormalizer
 
 	@Override
 	public <T> Class<? super T> normalize(Class<T> clazz) {
-		if ( CustomProxy.class.isAssignableFrom( clazz ) ) {
-			return clazz.getSuperclass();
+		Class<? super T> target = clazz;
+		while ( !target.isInterface() && CustomProxy.class.isAssignableFrom( target ) ) {
+			target = target.getSuperclass();
 		}
-		return clazz;
+		return target;
 	}
 
 	@Override

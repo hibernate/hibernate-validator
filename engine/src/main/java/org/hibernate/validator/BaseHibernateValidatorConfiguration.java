@@ -541,6 +541,13 @@ public interface BaseHibernateValidatorConfiguration<S extends BaseHibernateVali
 	@Incubating
 	S localeResolver(LocaleResolver localeResolver);
 
+	/**
+	 * Sets the normalizer used to obtain bean metadata keys.
+	 *
+	 * @param beanMetaDataClassNormalizer the normalizer to use
+	 * @return {@code this} following the chaining method pattern
+	 * @see BeanMetaDataClassNormalizer#normalize(Class)
+	 */
 	@Incubating
 	S beanMetaDataClassNormalizer(BeanMetaDataClassNormalizer beanMetaDataClassNormalizer);
 

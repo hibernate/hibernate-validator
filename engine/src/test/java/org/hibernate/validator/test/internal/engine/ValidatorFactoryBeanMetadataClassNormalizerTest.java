@@ -96,11 +96,11 @@ public class ValidatorFactoryBeanMetadataClassNormalizerTest {
 
 		@Override
 		public <T> Class<? super T> normalize(Class<T> beanClass) {
-			if ( MyProxyInterface.class.isAssignableFrom( beanClass ) ) {
-				return beanClass.getSuperclass();
+			Class<? super T> target = beanClass;
+			while ( !target.isInterface() && MyProxyInterface.class.isAssignableFrom( target ) ) {
+				target = target.getSuperclass();
 			}
-
-			return beanClass;
+			return target;
 		}
 	}
 
