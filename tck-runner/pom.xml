@@ -24,6 +24,7 @@
 
         <validation.provider>org.hibernate.validator.HibernateValidator</validation.provider>
         <remote.debug />
+        <surefire.jvm.args.add-opens>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED</surefire.jvm.args.add-opens>
 
         <!-- The TCK runner legitimately uses JUnit Platform APIs to run the TestNG-based TCK -->
         <forbiddenapis-junit.path>forbidden-allow-legacy-test-frameworks.txt</forbiddenapis-junit.path>
@@ -51,8 +52,6 @@
             <artifactId>hibernate-validator</artifactId>
         </dependency>
         <dependency>
-            <!-- We exclude this dependency from the classpath when running tests with OracleJDK 8,
-                 because OracleJDK 8 already bundles JavaFX. -->
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-base</artifactId>
         </dependency>
@@ -141,6 +140,31 @@
                             <stripVersion>true</stripVersion>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>copy</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.openjfx</groupId>
+                                    <artifactId>javafx-base</artifactId>
+                                    <version>${version.org.openjfx}</version>
+                                    <type>jar</type>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>org.openjfx</groupId>
+                                    <artifactId>javafx-base</artifactId>
+                                    <version>${version.org.openjfx}</version>
+                                    <classifier>${javafx.platform}</classifier>
+                                    <type>jar</type>
+                                </artifactItem>
+                            </artifactItems>
+                            <outputDirectory>${wildfly.target-dir}/modules/system/layers/base/javafx/api/main/</outputDirectory>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -167,6 +191,28 @@
                 <configuration>
                     <outputName>test-report</outputName>
                 </configuration>
+            </plugin>
+            <!-- Copy additional modules -->
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-resources</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${wildfly.target-dir}/modules/system/layers/base/</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>src/test/modules</directory>
+                                    <filtering>true</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -241,8 +287,6 @@
                     <plugin>
                         <artifactId>maven-dependency-plugin</artifactId>
                     </plugin>
-
-                    <!-- Additional resources are copied in the profiles below -->
 
                     <!-- Update standalone.xml -->
                     <plugin>
@@ -373,75 +417,6 @@
                             <sigfile>${sigtest.signature-file}</sigfile>
                             <report>${project.build.directory}/surefire-reports/sigtest/report.xml</report>
                         </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>testWithJdk11+</id>
-            <activation>
-                <property>
-                    <name>java-version.test.release</name>
-                    <value>!8</value>
-                </property>
-            </activation>
-            <properties>
-                <surefire.jvm.args.add-opens>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED</surefire.jvm.args.add-opens>
-            </properties>
-            <build>
-                <plugins>
-                    <!-- Copy additional modules -->
-                    <plugin>
-                        <artifactId>maven-resources-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>copy-resources</id>
-                                <phase>generate-test-resources</phase>
-                                <goals>
-                                    <goal>copy-resources</goal>
-                                </goals>
-                                <configuration>
-                                    <outputDirectory>${wildfly.target-dir}/modules/system/layers/base/</outputDirectory>
-                                    <resources>
-                                        <resource>
-                                            <directory>src/test/modules/jdk11</directory>
-                                            <filtering>true</filtering>
-                                        </resource>
-                                    </resources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-dependency-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>copy</id>
-                                <phase>generate-test-resources</phase>
-                                <goals>
-                                    <goal>copy</goal>
-                                </goals>
-                                <configuration>
-                                    <artifactItems>
-                                        <artifactItem>
-                                            <groupId>org.openjfx</groupId>
-                                            <artifactId>javafx-base</artifactId>
-                                            <version>${version.org.openjfx}</version>
-                                            <type>jar</type>
-                                        </artifactItem>
-                                        <artifactItem>
-                                            <groupId>org.openjfx</groupId>
-                                            <artifactId>javafx-base</artifactId>
-                                            <version>${version.org.openjfx}</version>
-                                            <classifier>${javafx.platform}</classifier>
-                                            <type>jar</type>
-                                        </artifactItem>
-                                    </artifactItems>
-                                    <outputDirectory>${wildfly.target-dir}/modules/system/layers/base/javafx/api/main/</outputDirectory>
-                                </configuration>
-                            </execution>
-                        </executions>
                     </plugin>
                 </plugins>
             </build>

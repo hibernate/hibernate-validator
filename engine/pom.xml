@@ -115,15 +115,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <!-- We exclude this dependency from the classpath when running tests with OracleJDK 8,
-                 because OracleJDK 8 already bundles JavaFX. -->
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-base</artifactId>
-            <!-- The JavaFX dependency is optional (not pulled transitively by our consumers) for two reasons:
-                 1. HV should work fine without it, as long as you don't use JavaFX.
-                 2. We don't want to force the dependency on our users who are still on OracleJDK 8,
-                    since OracleJDK 8 already bundles JavaFX.
-              -->
+            <!-- Only applications using JavaFX need this dependency. -->
             <optional>true</optional>
         </dependency>
 
