@@ -1,9 +1,11 @@
 package org.hibernate.validator.metadata;
 
+import jakarta.validation.ValidatorFactory;
+
 import org.hibernate.validator.Incubating;
 
 /**
- * Define how the validated class is normalized before being used as the key to get the bean metadata.
+ * Defines how the validated class is normalized before being used as the key to get the bean metadata.
  * <p>
  * In the case of the predefined scope validator factory, we have to register all the classes that will ever be
  * validated. To validate method calls, frameworks usually generate proxies to intercept the calls. Such proxies might
@@ -23,9 +25,15 @@ import org.hibernate.validator.Incubating;
 public interface BeanMetaDataClassNormalizer {
 
 	/**
-	 * Normalizes the provided class as the key used to get the bean metadata from the
-	 * {@code PredefinedScopeBeanMetaDataManager}.
+	 * Returns the class used as the metadata key for {@code beanClass}.
+	 * For the lifetime of a {@link ValidatorFactory}, the same input class must always yield
+	 * the same {@link Class} object. Hibernate Validator may reuse this result across validations.
+	 * <p>
+	 * Normalization must also be idempotent. If {@code normalize(beanClass)} returns {@code target},
+	 * then {@code normalize(target) == target}. For example, a proxy normalizer must unwrap all
+	 * applicable proxy layers in one call.
 	 *
+	 * @param <T> the type of the original bean
 	 * @param beanClass the original bean class
 	 * @return the normalized class
 	 */

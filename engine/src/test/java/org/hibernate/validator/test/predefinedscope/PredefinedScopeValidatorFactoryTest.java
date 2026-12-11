@@ -5,6 +5,7 @@ import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertN
 import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertThat;
 import static org.hibernate.validator.testutil.ConstraintViolationAssert.pathWith;
 import static org.hibernate.validator.testutil.ConstraintViolationAssert.violationOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.lang.annotation.ElementType;
 import java.util.AbstractCollection;
@@ -247,17 +248,25 @@ public class PredefinedScopeValidatorFactoryTest {
 		Set<Class<?>> beanMetaDataToInitialize = new HashSet<>();
 		beanMetaDataToInitialize.add( Bean.class );
 
+		var normalizer = new MyProxyInterfaceBeanMetaDataClassNormalizer();
+		Class<?> target = normalizer.normalize( NestedBeanProxy.class );
+		assertSame( Bean.class, target );
+		assertSame( target, normalizer.normalize( target ) );
+
 		ValidatorFactory validatorFactory = Validation.byProvider( PredefinedScopeHibernateValidator.class )
 				.configure()
 				.builtinConstraints( new HashSet<>( Arrays.asList( Email.class.getName(), NotNull.class.getName() ) ) )
 				.initializeBeanMetaData( beanMetaDataToInitialize )
 				.locales( Collections.singleton( Locale.getDefault() ) )
-				.beanMetaDataClassNormalizer( new MyProxyInterfaceBeanMetaDataClassNormalizer() )
+				.beanMetaDataClassNormalizer( normalizer )
 				.buildValidatorFactory();
 
 		Validator validator = validatorFactory.getValidator();
 
 		Set<ConstraintViolation<Bean>> violations = validator.validate( new BeanProxy() );
+		assertThat( violations ).containsOnlyViolations(
+				violationOf( NotNull.class ).withProperty( "property" ) );
+		violations = validator.validate( new NestedBeanProxy() );
 		assertThat( violations ).containsOnlyViolations(
 				violationOf( NotNull.class ).withProperty( "property" ) );
 	}
@@ -553,15 +562,18 @@ public class PredefinedScopeValidatorFactoryTest {
 
 		@Override
 		public <T> Class<? super T> normalize(Class<T> beanClass) {
-			if ( MyProxyInterface.class.isAssignableFrom( beanClass ) ) {
-				return beanClass.getSuperclass();
+			Class<? super T> target = beanClass;
+			while ( !target.isInterface() && MyProxyInterface.class.isAssignableFrom( target ) ) {
+				target = target.getSuperclass();
 			}
-
-			return beanClass;
+			return target;
 		}
 	}
 
 	private static class BeanProxy extends Bean implements MyProxyInterface {
+	}
+
+	private static class NestedBeanProxy extends BeanProxy {
 	}
 
 	private static class ThrowExceptionTraversableResolver implements TraversableResolver {
