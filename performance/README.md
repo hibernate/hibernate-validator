@@ -105,6 +105,23 @@ A number of _TestEntity_s is created where each entity contains a property for e
 to another _TestEntity_. All constraints are evaluated by a single ConstraintValidator implementation which fails a specified
 percentage of the validations.
 
+### Cascaded group validation
+
+`CascadedGroupValidation` validates the same list with three ordinary groups or with the last two groups in a sequence.
+All elements are valid, so both modes reach the third group. The `size` parameter selects 3 or 2,000 elements.
+The `sharedConstraint` parameter places one declaration in either the first group alone or both the first and second groups.
+
+### Cascading into unconstrained elements
+
+`UnconstrainedElementCascade` validates a constrained root with an empty list or a list of 10,000 distinct,
+unconstrained beans. The empty case measures the root and container overhead.
+
+### Factory bootstrap and first metadata access
+
+`FactoryMetadataBootstrap` opens a fresh factory, queries the metadata for the same seven bean types, and closes the
+factory on every invocation. It provides regular and predefined scope methods on profiles supporting predefined scope.
+Both methods run in a warmed JVM.
+
 ## Adding more tests
 
 When adding new performance tests, note the sources structure of this module:
