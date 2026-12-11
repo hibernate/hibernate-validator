@@ -61,6 +61,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.MultipleOf;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -151,6 +152,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( LuhnCheck.class, new LuhnCheckBean() );
 		testConstraint( Mod10Check.class, new Mod10CheckBean() );
 		testConstraint( Mod11Check.class, new Mod11CheckBean() );
+		testConstraint( MultipleOf.class, new MultipleOfBean() );
 		testConstraint( Normalized.class, new NormalizedBean() );
 		testConstraint( NullOrNotBlank.class, new NullOrNotBlankBean() );
 		testConstraint( NullOrNotEmpty.class, new NullOrNotEmptyBean() );
@@ -447,6 +449,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Mod11Check
 		private String mod11Check = "4";
+	}
+
+	private static class MultipleOfBean {
+
+		@MultipleOf(3)
+		private int multipleOf = 7;
 	}
 
 	private static class NormalizedBean {

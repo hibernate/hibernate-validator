@@ -818,6 +818,10 @@ The default is `ANY`, which means both IPv4 and IPv6 addresses are considered va
 	Supported data types::: `CharSequence`
 	Hibernate metadata impact::: None
 
+`@MultipleOf(value=)`:: Checks that the annotated value is a multiple of the specified `value`. `null` is considered valid.
+	Supported data types::: `BigInteger`, `byte`, `short`, `int`, `long` and the respective wrappers of the primitive types
+	Hibernate metadata impact::: None
+
 `@Normalized(form=)`:: Validates that the annotated character sequence is normalized according to the given `form`.
         Supported data types::: `CharSequence`
         Hibernate metadata impact::: None

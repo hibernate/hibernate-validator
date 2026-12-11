@@ -53,6 +53,7 @@ import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.O
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_LUHN_CHECK;
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_MOD10_CHECK;
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_MOD11_CHECK;
+import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_MULTIPLE_OF;
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_NORMALIZED;
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_NOT_COMPROMISED;
 import static org.hibernate.validator.internal.metadata.core.BuiltinConstraint.ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_NULL_OR_NOT_BLANK;
@@ -147,6 +148,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.MultipleOf;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -396,6 +398,11 @@ import org.hibernate.validator.internal.constraintvalidators.hv.LowerCaseValidat
 import org.hibernate.validator.internal.constraintvalidators.hv.LuhnCheckValidator;
 import org.hibernate.validator.internal.constraintvalidators.hv.Mod10CheckValidator;
 import org.hibernate.validator.internal.constraintvalidators.hv.Mod11CheckValidator;
+import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForBigInteger;
+import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForByte;
+import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForInteger;
+import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForLong;
+import org.hibernate.validator.internal.constraintvalidators.hv.MultipleOfValidatorForShort;
 import org.hibernate.validator.internal.constraintvalidators.hv.NormalizedValidator;
 import org.hibernate.validator.internal.constraintvalidators.hv.NullOrNotBlankValidator;
 import org.hibernate.validator.internal.constraintvalidators.hv.NullOrNotEmptyValidatorForArray;
@@ -920,6 +927,15 @@ public abstract class ConstraintHelper {
 		}
 		if ( enabledBuiltinConstraints.contains( ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_MOD11_CHECK ) ) {
 			putBuiltinConstraint( tmpConstraints, Mod11Check.class, Mod11CheckValidator.class );
+		}
+		if ( enabledBuiltinConstraints.contains( ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_MULTIPLE_OF ) ) {
+			List<Class<? extends ConstraintValidator<MultipleOf, ?>>> multipleOfValidators = new ArrayList<>( 5 );
+			multipleOfValidators.add( MultipleOfValidatorForBigInteger.class );
+			multipleOfValidators.add( MultipleOfValidatorForByte.class );
+			multipleOfValidators.add( MultipleOfValidatorForInteger.class );
+			multipleOfValidators.add( MultipleOfValidatorForLong.class );
+			multipleOfValidators.add( MultipleOfValidatorForShort.class );
+			putBuiltinConstraints( tmpConstraints, MultipleOf.class, multipleOfValidators );
 		}
 		if ( enabledBuiltinConstraints.contains( ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_NORMALIZED ) ) {
 			putBuiltinConstraint( tmpConstraints, Normalized.class, NormalizedValidator.class );

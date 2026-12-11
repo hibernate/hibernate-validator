@@ -62,6 +62,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.MultipleOf;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -200,6 +201,7 @@ public class MessagePropertiesTest {
 							violationOf( LuhnCheck.class ),
 							violationOf( Mod10Check.class ),
 							violationOf( Mod11Check.class ),
+							violationOf( MultipleOf.class ),
 							violationOf( Normalized.class ),
 							violationOf( NullOrNotBlank.class ),
 							violationOf( NullOrNotEmpty.class ),
@@ -382,6 +384,9 @@ public class MessagePropertiesTest {
 
 		@Mod11Check
 		private String mod11Check = "4";
+
+		@MultipleOf(3)
+		private int multipleOf = 7;
 
 		@Normalized(form = java.text.Normalizer.Form.NFKC)
 		private String normalized = "\uFE64script\uFE65";
