@@ -54,6 +54,7 @@ jobs:
       initial-build-runner-property: RUNNER_INITIAL
       checks-runner-property: RUNNER_CHECKS
       run-sonar: true
+      # The jdk label adds all nightly compatibility variants below; jdk-<version> adds one.
       matrix-json: >-
         [
           { "name": "Validation TCK - in-container",
@@ -62,5 +63,8 @@ jobs:
           { "name": "Sig test", "coverage": false,
             "maven-args": "-pl :hibernate-validator-build-enforcer,:hibernate-validator-build-config,:hibernate-validator-tck-runner -Psigtest -DskipTests -Dno-build-cache" },
           { "name": "Windows", "full-build": true, "coverage": false, "runner-property": "RUNNER_WINDOWS" }
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-17')) && ', {"name": "JDK", "java-test-version": 17, "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-21')) && ', {"name": "JDK", "java-test-version": 21, "runner-property": "RUNNER_JDK"}' || '' }}
+          ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-26')) && ', {"name": "JDK", "java-test-version": 26, "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview", "runner-property": "RUNNER_JDK"}' || '' }}
         ]
     secrets: inherit
