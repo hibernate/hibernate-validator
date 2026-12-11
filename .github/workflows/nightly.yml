@@ -30,8 +30,6 @@ jobs:
       matrix-json: >-
         [
           { "name": "JDK", "java-test-version": 21 },
-          { "name": "JDK", "java-test-version": 26,
-            "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
           { "name": "JDK", "java-test-version": 27,
             "maven-args": "-Dsurefire.jvm.args.commandline=--enable-preview" },
           { "name": "JDK", "java-test-version": 28, "java-test-from": "jdk.java.net",
