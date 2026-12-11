@@ -51,15 +51,16 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
+      checks-runner-property: RUNNER_CHECKS
       run-sonar: true
       matrix-json: >-
         [
           { "name": "Validation TCK - in-container",
             "maven-args": "-am -pl :hibernate-validator-tck-runner -Dincontainer -Dincontainer-prepared",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_TCK" },
           { "name": "Sig test", "coverage": false,
             "maven-args": "-pl :hibernate-validator-build-enforcer,:hibernate-validator-build-config,:hibernate-validator-tck-runner -Psigtest -DskipTests -Dno-build-cache" },
-          { "name": "Windows", "full-build": true, "coverage": false, "runs-on": "windows-latest" }
+          { "name": "Windows", "full-build": true, "coverage": false, "runner-property": "RUNNER_WINDOWS" }
         ]
     secrets: inherit
