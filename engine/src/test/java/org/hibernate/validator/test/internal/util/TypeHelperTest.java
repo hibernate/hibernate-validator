@@ -24,17 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.Serializable;
-import java.lang.reflect.GenericDeclaration;
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.AbstractList;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -45,9 +40,7 @@ import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintVa
 import org.hibernate.validator.internal.util.TypeHelper;
 import org.hibernate.validator.testutil.TestForIssue;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 
 /**
  * Tests {@code TypeUtils}.
@@ -55,11 +48,9 @@ import org.junit.jupiter.api.TestInstance;
  * @author Mark Hobson
  * @see org.hibernate.validator.internal.util.TypeHelper
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class TypeHelperTest {
 	private static final Type[] DEFAULT_UPPER_BOUNDS = new Type[] { Object.class };
 	private static final Type[] DEFAULT_LOWER_BOUNDS = new Type[0];
-	private GenericDeclaration declaration;
 
 	private static class IntegerArrayList extends ArrayList<Integer> {
 		// simple subclass to fix generics
@@ -71,11 +62,6 @@ public class TypeHelperTest {
 
 	private static class StringsByIntegerHashMap extends IntegerKeyHashMap<String> {
 		// simple subclass to fix generics
-	}
-
-	@BeforeAll
-	public void beforeClass() throws Exception {
-		declaration = getClass().getConstructor();
 	}
 
 	@Test
@@ -634,17 +620,17 @@ public class TypeHelperTest {
 	 */
 	@Test
 	public void isAssignableWithObjectFromTypeVariableWithNoBounds() {
-		assertAssignable( Object.class, typeVariable( declaration, "T" ) );
+		assertAssignable( Object.class, Unbounded.class.getTypeParameters()[0] );
 	}
 
 	/**
-	 * Tests that type variables with a single bound are assignable to their bound.
+	 * Tests that type variables with a single bound are assignable to Object.
 	 *
-	 * {@literal Number <: T extends Number}
+	 * {@literal Object <: T extends Number}
 	 */
 	@Test
 	public void isAssignableWithBoundFromTypeVariableWithBound() {
-		assertAssignable( Object.class, typeVariable( declaration, "T", Number.class ) );
+		assertAssignable( Object.class, NumberBound.class.getTypeParameters()[0] );
 	}
 
 	/**
@@ -654,7 +640,7 @@ public class TypeHelperTest {
 	 */
 	@Test
 	public void isAssignableWithTypeOutsideOfBoundFromTypeVariableWithBound() {
-		assertUnassignable( Integer.class, typeVariable( declaration, "T", Number.class ) );
+		assertUnassignable( Integer.class, NumberBound.class.getTypeParameters()[0] );
 	}
 
 	/**
@@ -664,7 +650,7 @@ public class TypeHelperTest {
 	 */
 	@Test
 	public void isAssignableWithTypeInsideOfBoundFromTypeVariableWithBound() {
-		assertAssignable( Number.class, typeVariable( declaration, "T", Integer.class ) );
+		assertAssignable( Number.class, IntegerBound.class.getTypeParameters()[0] );
 	}
 
 	/**
@@ -674,33 +660,33 @@ public class TypeHelperTest {
 	 */
 	@Test
 	public void isAssignableWithBoundsFromTypeVariableWithBounds() {
-		TypeVariable<?> type = typeVariable( declaration, "T", Number.class, Collection.class );
+		TypeVariable<?> type = NumberAndCollectionBounds.class.getTypeParameters()[0];
 
 		assertAssignable( Number.class, type );
 		assertAssignable( Collection.class, type );
 	}
 
 	/**
-	 * Tests that type variables with multiple bounds are not assignable to supertypes of their bounds.
+	 * Tests that type variables with multiple bounds are not assignable to subtypes of their bounds.
 	 *
-	 * {@literal Integer, Thread !<: T extends Number & Runnable}
+	 * {@literal Integer, List !<: T extends Number & Collection}
 	 */
 	@Test
 	public void isAssignableWithTypeOutsideOfBoundsFromTypeVariableWithBounds() {
-		TypeVariable<?> type = typeVariable( declaration, "T", Number.class, Collection.class );
+		TypeVariable<?> type = NumberAndCollectionBounds.class.getTypeParameters()[0];
 
 		assertUnassignable( Integer.class, type );
 		assertUnassignable( List.class, type );
 	}
 
 	/**
-	 * Tests that type variables with multiple bounds are assignable to subtypes of their bounds.
+	 * Tests that type variables with multiple bounds are assignable to supertypes of their bounds.
 	 *
 	 * {@literal Number, Collection <: T extends Integer & List}
 	 */
 	@Test
 	public void isAssignableWithTypeInsideOfBoundsFromTypeVariableWithBounds() {
-		TypeVariable<?> type = typeVariable( declaration, "T", Integer.class, List.class );
+		TypeVariable<?> type = IntegerAndListBounds.class.getTypeParameters()[0];
 
 		assertAssignable( Number.class, type );
 		assertAssignable( Collection.class, type );
@@ -924,75 +910,18 @@ public class TypeHelperTest {
 		};
 	}
 
-	private static TypeVariable<GenericDeclaration> typeVariable(final GenericDeclaration declaration,
-			final String name,
-			final Type... bounds) {
-
-		Class<?>[] interfaces = { TypeVariable.class };
-
-		// HV-871 Implementing TypeVariable via a dynamic proxy to ensure this code can be compiled with Java 7 and 8;
-		// New methods have been added to the TypeVariable interface in Java 8; To ensure compatibility with Java 7, we
-		// don't directly implement these as they use types which themselves have been added in Java 8
-		@SuppressWarnings("unchecked")
-		TypeVariable<GenericDeclaration> typeVariable = (TypeVariable<GenericDeclaration>) Proxy.newProxyInstance(
-				TypeHelperTest.class.getClassLoader(),
-				interfaces,
-				new TypeVariableImpl( bounds, declaration, name )
-		);
-
-		return typeVariable;
+	private interface Unbounded<T> {
 	}
 
-	private static class TypeVariableImpl implements InvocationHandler {
+	private interface NumberBound<T extends Number> {
+	}
 
-		private final Type[] bounds;
-		GenericDeclaration declaration;
-		String name;
+	private interface IntegerBound<T extends Integer> {
+	}
 
-		public TypeVariableImpl(Type[] bounds, GenericDeclaration declaration, String name) {
-			this.bounds = bounds;
-			this.declaration = declaration;
-			this.name = name;
-		}
+	private interface NumberAndCollectionBounds<T extends Number & Collection<?>> {
+	}
 
-		public Type[] getBounds() {
-			if ( bounds == null || bounds.length == 0 ) {
-				return new Type[] { Object.class };
-			}
-			return bounds;
-		}
-
-		public GenericDeclaration getGenericDeclaration() {
-			return declaration;
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		@Override
-		public String toString() {
-			return "TypeVariableImpl [bounds=" + Arrays.toString( bounds )
-					+ ", declaration=" + declaration + ", name=" + name + "]";
-		}
-
-		@Override
-		public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-			if ( "getBounds".equals( method.getName() ) ) {
-				return getBounds();
-			}
-			else if ( "getGenericDeclaration".equals( method.getName() ) ) {
-				return getGenericDeclaration();
-			}
-			else if ( "getName".equals( method.getName() ) ) {
-				return getName();
-			}
-			else if ( "toString".equals( method.getName() ) ) {
-				return toString();
-			}
-			else {
-				throw new UnsupportedOperationException( "Method " + method + " is not implemented." );
-			}
-		}
+	private interface IntegerAndListBounds<T extends Integer & List<?>> {
 	}
 }

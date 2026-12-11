@@ -22,8 +22,7 @@ public final class GetResources {
 			return classLoader.getResources( resourceName );
 		}
 		catch (IOException e) {
-			// Collections.emptyEnumeration() would be 1.7
-			return Collections.enumeration( Collections.<URL>emptyList() );
+			return Collections.emptyEnumeration();
 		}
 	}
 }
