@@ -26,7 +26,7 @@ import org.hibernate.validator.internal.util.logging.Log;
 import org.hibernate.validator.internal.util.logging.LoggerFactory;
 
 /**
- * Immutable implementation of a {@code Path.Node}.
+ * Mutable implementation of a {@code Path.Node}.
  *
  * @author Hardy Ferentschik
  * @author Gunnar Morling
@@ -234,18 +234,24 @@ public class MutableNode
 		this.isIterable = true;
 		this.index = null;
 		this.key = null;
+		this.asString = null;
+		this.hashCode = -1;
 	}
 
 	public void makeIterableAndSetIndex(Integer index) {
 		this.isIterable = true;
 		this.index = index;
 		this.key = null;
+		this.asString = null;
+		this.hashCode = -1;
 	}
 
 	public void makeIterableAndSetMapKey(Object key) {
 		this.isIterable = true;
 		this.index = null;
 		this.key = key;
+		this.asString = null;
+		this.hashCode = -1;
 	}
 
 	public void setPropertyValue(Object value) {
@@ -255,6 +261,8 @@ public class MutableNode
 	public void setTypeParameter(Class<?> containerClass, Integer typeArgumentIndex) {
 		this.typeArgumentIndex = typeArgumentIndex;
 		this.containerClass = containerClass;
+		this.asString = null;
+		this.hashCode = -1;
 	}
 
 	public void reset() {
@@ -265,6 +273,7 @@ public class MutableNode
 		containerClass = null;
 		value = null;
 		asString = null;
+		hashCode = -1;
 	}
 
 	@Override
