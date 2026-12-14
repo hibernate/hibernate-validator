@@ -39,6 +39,7 @@ import jakarta.validation.valueextraction.ExtractedValue;
 import jakarta.validation.valueextraction.UnwrapByDefault;
 import jakarta.validation.valueextraction.ValueExtractor;
 
+import org.hibernate.validator.internal.engine.path.MutableNode;
 import org.hibernate.validator.path.ContainerElementNode;
 import org.hibernate.validator.path.PropertyNode;
 import org.hibernate.validator.testutil.TestForIssue;
@@ -59,6 +60,29 @@ public class MutableNodeTest {
 	@BeforeAll
 	public void setUp() {
 		validator = getValidator();
+	}
+
+	@Test
+	public void renderedNodeAndHashFollowStructuralChanges() {
+		MutableNode node = MutableNode.createPropertyNode( "items", null );
+		assertNodeState( node, "items" );
+		node.makeIterableAndSetIndex( 1 );
+		assertNodeState( node, "items[1]" );
+		node.makeIterableAndSetMapKey( "key" );
+		assertNodeState( node, "items[key]" );
+		node.makeIterable();
+		assertNodeState( node, "items[]" );
+		node.clearIterableSelector();
+		assertNodeState( node, "items" );
+		node.setTypeParameter( Map.class, 0 );
+		assertNodeState( node, "items<K>" );
+		node.resetAsProperty( "other" );
+		assertNodeState( node, "other" );
+	}
+
+	private static void assertNodeState(MutableNode node, String expectedText) {
+		assertEquals( expectedText, node.toString() );
+		assertEquals( node.buildHashCode(), node.hashCode() );
 	}
 
 	@Test
