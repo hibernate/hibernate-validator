@@ -77,11 +77,11 @@ public class ValidationOrderGeneratorTest {
 	@Test
 	public void testGroupDuplicates() {
 		assertThat( generator.getValidationOrder( List.of( First.class, Second.class, Last.class ) ).groups() )
-				.extracting( Group::getDefiningClass ).containsExactly( First.class, Second.class, Last.class );
+				.<Class<?>>extracting( Group::getDefiningClass ).containsExactly( First.class, Second.class, Last.class );
 		assertThat( generator.getValidationOrder( List.of( First.class, First.class ) ).groups() )
-				.extracting( Group::getDefiningClass ).containsExactly( First.class );
+				.<Class<?>>extracting( Group::getDefiningClass ).containsExactly( First.class );
 		assertThat( generator.getValidationOrder( List.of( First.class, Last.class, First.class ) ).groups() )
-				.extracting( Group::getDefiningClass ).containsExactly( First.class, Last.class );
+				.<Class<?>>extracting( Group::getDefiningClass ).containsExactly( First.class, Last.class );
 	}
 
 	@Test
@@ -122,17 +122,17 @@ public class ValidationOrderGeneratorTest {
 	public void testDuplicateNamedSequencesInMixedOrder() {
 		ValidationOrder order = generator.getValidationOrder( List.of( Sequence2.class, First.class, Sequence4.class, Sequence2.class ) );
 
-		assertThat( order.groups() ).extracting( Group::getDefiningClass ).containsExactly( First.class );
-		assertThat( order.sequences() ).extracting( Sequence::getDefiningClass )
+		assertThat( order.groups() ).<Class<?>>extracting( Group::getDefiningClass ).containsExactly( First.class );
+		assertThat( order.sequences() ).<Class<?>>extracting( Sequence::getDefiningClass )
 				.containsExactly( Sequence2.class, Sequence4.class );
 	}
 
 	@Test
 	public void testSingleOrdinaryGroupWithAndWithoutInheritance() {
 		assertThat( generator.getValidationOrder( List.of( GroupB.class ) ).groups() )
-				.extracting( Group::getDefiningClass ).containsExactly( GroupB.class );
+				.<Class<?>>extracting( Group::getDefiningClass ).containsExactly( GroupB.class );
 		assertThat( generator.getValidationOrder( List.of( GroupA.class ) ).groups() )
-				.extracting( Group::getDefiningClass ).containsExactly( GroupA.class, Default.class );
+				.<Class<?>>extracting( Group::getDefiningClass ).containsExactly( GroupA.class, Default.class );
 	}
 
 	interface GroupA extends Default {
