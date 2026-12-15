@@ -75,6 +75,7 @@ import org.hibernate.validator.constraints.PasswordStrength;
 import org.hibernate.validator.constraints.Port;
 import org.hibernate.validator.constraints.Range;
 import org.hibernate.validator.constraints.ScriptAssert;
+import org.hibernate.validator.constraints.SemVer;
 import org.hibernate.validator.constraints.StartsWith;
 import org.hibernate.validator.constraints.Trimmed;
 import org.hibernate.validator.constraints.URL;
@@ -239,7 +240,8 @@ public class MessagePropertiesTest {
 							violationOf( Alphanumeric.class ),
 							violationOf( Numeric.class ),
 							violationOf( Base64.class ),
-							violationOf( Finite.class )
+							violationOf( Finite.class ),
+							violationOf( SemVer.class )
 					);
 
 			collectInvalidMessages( locale, invalidMessages, violations );
@@ -498,6 +500,9 @@ public class MessagePropertiesTest {
 
 		@Finite
 		private Double finite = Double.NaN;
+
+		@SemVer
+		private String semVer = "not.a.version";
 
 		@SuppressWarnings("unused")
 		private boolean scriptAssert = false;
