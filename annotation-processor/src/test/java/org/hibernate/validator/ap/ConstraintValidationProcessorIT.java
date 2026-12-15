@@ -43,6 +43,7 @@ import org.hibernate.validator.ap.testmodel.ModelWithNumericConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithPartitaIVAConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithPasswordPolicyConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithPasswordStrengthConstraints;
+import org.hibernate.validator.ap.testmodel.ModelWithSemVerConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithStartsWithConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithTrimmedConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUUIDConstraints;
@@ -892,6 +893,24 @@ public class ConstraintValidationProcessorIT extends ConstraintValidationProcess
 	public void base64Constraints() {
 		File[] sourceFiles = new File[] {
 				compilerHelper.getSourceFile( ModelWithBase64Constraints.class )
+		};
+
+		boolean compilationResult =
+				compilerHelper.compile( new ConstraintValidationProcessor(), diagnostics, false, true, sourceFiles );
+
+		assertFalse( compilationResult );
+		assertThatDiagnosticsMatch(
+				diagnostics,
+				new DiagnosticExpectation( Kind.ERROR, 13 ),
+				new DiagnosticExpectation( Kind.ERROR, 16 )
+		);
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2331")
+	public void semVerConstraints() {
+		File[] sourceFiles = new File[] {
+				compilerHelper.getSourceFile( ModelWithSemVerConstraints.class )
 		};
 
 		boolean compilationResult =
