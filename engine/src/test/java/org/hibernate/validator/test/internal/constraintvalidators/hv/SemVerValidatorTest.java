@@ -1,11 +1,24 @@
 package org.hibernate.validator.test.internal.constraintvalidators.hv;
 
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertNoViolations;
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertThat;
+import static org.hibernate.validator.testutil.ConstraintViolationAssert.violationOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
 import java.util.stream.Stream;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+
+import org.hibernate.validator.HibernateValidator;
+import org.hibernate.validator.HibernateValidatorConfiguration;
+import org.hibernate.validator.cfg.ConstraintMapping;
+import org.hibernate.validator.cfg.defs.SemVerDef;
+import org.hibernate.validator.constraints.SemVer;
 import org.hibernate.validator.internal.constraintvalidators.hv.SemVerValidator;
+import org.hibernate.validator.testutils.ValidatorUtil;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -81,5 +94,34 @@ public class SemVerValidatorTest {
 		assertFalse( validator.isValid( "1.0.0-01", null ) );
 		assertTrue( validator.isValid( "1.0.0-0", null ) );
 		assertTrue( validator.isValid( "1.0.0-0a", null ) );
+	}
+
+	@Test
+	public void testProgrammaticDefinition() throws Exception {
+		HibernateValidatorConfiguration config = ValidatorUtil.getConfiguration( HibernateValidator.class );
+		ConstraintMapping mapping = config.createConstraintMapping();
+		mapping.type( Foo.class )
+				.field( "string" )
+				.constraint( new SemVerDef() );
+		config.addMapping( mapping );
+		Validator programmaticValidator = config.buildValidatorFactory().getValidator();
+
+		Set<ConstraintViolation<Foo>> violations = programmaticValidator.validate( new Foo( "1.0.0" ) );
+		assertNoViolations( violations );
+
+		violations = programmaticValidator.validate( new Foo( null ) );
+		assertNoViolations( violations );
+
+		violations = programmaticValidator.validate( new Foo( "not.a.version" ) );
+		assertThat( violations ).containsOnlyViolations( violationOf( SemVer.class ) );
+	}
+
+	private static class Foo {
+
+		private final String string;
+
+		public Foo(String string) {
+			this.string = string;
+		}
 	}
 }
