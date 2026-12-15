@@ -64,6 +64,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.NoHiddenCharacters;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -207,6 +208,7 @@ public class MessagePropertiesTest {
 							violationOf( NullOrNotBlank.class ),
 							violationOf( NullOrNotEmpty.class ),
 							violationOf( Port.class ),
+							violationOf( NoHiddenCharacters.class ),
 							violationOf( Range.class ),
 							violationOf( Trimmed.class ),
 							violationOf( UniqueElements.class ),
@@ -399,6 +401,9 @@ public class MessagePropertiesTest {
 
 		@Port
 		private int port = 70000;
+
+		@NoHiddenCharacters
+		private String noHiddenCharacters = "foo\u0000bar";
 
 		@Range(min = 2, max = 4)
 		private int range = 6;
