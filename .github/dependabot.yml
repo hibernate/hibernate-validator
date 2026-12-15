@@ -3,6 +3,17 @@
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
+# build-dependencies covers Maven extensions, plugins and documentation rendering tools.
+# test-dependencies covers test libraries, test servers and performance benchmarks.
+# Hibernate Bot exempts both groups from the Jira check. For example:
+# Bump the build-dependencies group with 8 updates
+# Bump org.junit:junit-bom from 6.0.0 to 6.0.1 in the test-dependencies group
+# [9.2] Bump the test-dependencies group with 2 updates
+# [9.2] Bump javax-el.version from 2.2.4 to 2.2.5 in the test-dependencies group
+#
+# Keep published dependencies, optional integrations and distribution libraries
+# outside these groups. Check shared properties as well as artifact coordinates.
+
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -28,61 +39,78 @@ updates:
     assignees: [ "marko-bekhta" ]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
+          - "junit:*"
           - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
-          - "org.jboss.arquillian.container:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
+          # Byte Buddy is also pinned for the WildFly Accessor integration.
           - "net.bytebuddy:*"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "tools.jackson:*"
+          - "tools.jackson.*:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.apache.groovy:*"
+          - "version.org.apache.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
+          - "net.bytebuddy:byte-buddy"
+          - "version.net.bytebuddy.byte-buddy"
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-        # We are managing the version of AssertJ manually:
-        #    - tck-runner requires a specific version of AssertJ aligned with the Jakarta Validation TCK
-        #    - all other modules are using a more recent version (latest)
-        #  we cannot enable the automatic updates as those will constantly push us to change the version in the TCK module
-      - dependency-name: "org.assertj:*"
-        # We have a fixed major version of OpenJFX to work with the min JDK we require
+      # We are managing the version of AssertJ manually:
+      #    - tck-runner requires a specific version of AssertJ aligned with the Jakarta Validation TCK
+      #    - all other modules are using a more recent version (latest)
+      #  we cannot enable the automatic updates as those will constantly push us to change the version in the TCK module
+      - dependency-name: "org.assertj:assertj-core"
+      # We have a fixed major version of OpenJFX to work with the min JDK we require
       - dependency-name: "org.openjfx:*"
         update-types:
           - version-update:semver-major
@@ -98,61 +126,78 @@ updates:
     commit-message:
       prefix: "[9.2] "
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
+          - "junit:*"
           - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
-          - "org.jboss.arquillian.container:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
+          # Byte Buddy is also pinned for the WildFly Accessor integration.
           - "net.bytebuddy:*"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "tools.jackson:*"
+          - "tools.jackson.*:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.apache.groovy:*"
+          - "version.org.apache.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
+          - "net.bytebuddy:byte-buddy"
+          - "version.net.bytebuddy.byte-buddy"
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-        # We are managing the version of AssertJ manually:
-        #    - tck-runner requires a specific version of AssertJ aligned with the Jakarta Validation TCK
-        #    - all other modules are using a more recent version (latest)
-        #  we cannot enable the automatic updates as those will constantly push us to change the version in the TCK module
-      - dependency-name: "org.assertj:*"
-        # Keep maintenance branches on patch-level dependency updates.
+      # We are managing the version of AssertJ manually:
+      #    - tck-runner requires a specific version of AssertJ aligned with the Jakarta Validation TCK
+      #    - all other modules are using a more recent version (latest)
+      #  we cannot enable the automatic updates as those will constantly push us to change the version in the TCK module
+      - dependency-name: "org.assertj:assertj-core"
+      # Keep maintenance branches on patch-level dependency updates.
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
@@ -168,59 +213,72 @@ updates:
     commit-message:
       prefix: "[9.1] "
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
           - "junit:*"
+          - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
-          - "org.jboss.arquillian.container:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
           - "net.bytebuddy:*"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.apache.groovy:*"
+          - "version.org.apache.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-      - dependency-name: "org.assertj:*"
-        # Classmate 1.7.2 brings breaking changes,
-        #  hence it is updated in Validator 9.2
+      - dependency-name: "org.assertj:assertj-core"
+      # Classmate 1.7.2 brings breaking changes,
+      #  hence it is updated in Validator 9.2
       - dependency-name: "com.fasterxml:classmate"
-        # We have a fixed major version of OpenJFX to work with the min JDK we require
+      # Keep maintenance branches on patch-level dependency updates.
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
@@ -236,58 +294,80 @@ updates:
     assignees: [ "marko-bekhta" ]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+          - "com.fasterxml.woodstox:woodstox-core" # WildFly patch generator
+          - "org.wildfly.core:wildfly-cli" # WildFly patch generator
+          - "org.wildfly.core:wildfly-patching"
+          - "version.org.wildfly.core"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
           - "junit:*"
+          - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
           - "net.bytebuddy:*"
+          - "fish.payara.arquillian:*"
+          - "fish.payara.distributions:payara"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.apache.groovy:*"
+          - "version.org.apache.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
+          - "version.org.testng"
+          - "org.testng:testng" # Provided API of the published test-utils artifact
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-      - dependency-name: "org.assertj:*"
+      - dependency-name: "org.assertj:assertj-core"
       # Classmate 1.7.2 brings breaking changes,
       #  hence it is updated in Validator 9.2
       - dependency-name: "com.fasterxml:classmate"
-        # We have a fixed major version of OpenJFX to work with the min JDK we require
+      # Keep maintenance branches on patch-level dependency updates.
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
@@ -303,67 +383,88 @@ updates:
     assignees: [ "marko-bekhta" ]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+          - "com.fasterxml.woodstox:woodstox-core" # WildFly patch generator
+          - "org.wildfly.core:wildfly-cli" # WildFly patch generator
+          - "org.wildfly.core:wildfly-patching"
+          - "version.org.wildfly.core"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
           - "junit:*"
+          - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
-          - "org.jboss.arquillian.container:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
           - "net.bytebuddy:*"
+          - "fish.payara.arquillian:*"
+          - "fish.payara.distributions:payara"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.codehaus.groovy:*"
+          - "version.org.codehaus.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
+          - "version.org.testng"
+          - "org.testng:testng" # Provided API of the published test-utils artifact
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       # 3.0.2.Final requires CDI 4 / Weld 5; Validator 7.0 uses CDI 3 / Weld 4.
       - dependency-name: "org.jboss.arquillian.container:arquillian-weld-embedded"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-      - dependency-name: "org.assertj:*"
-        # money-api/paranamer cannot be updated as any patch version
-        #  above current ones need a JDK 9 and OSGI tests won't work.
+      - dependency-name: "org.assertj:assertj-core"
+      # money-api/paranamer cannot be updated as any patch version
+      #  above current ones need a JDK 9 and OSGI tests won't work.
       - dependency-name: "com.thoughtworks.paranamer:paranamer"
       - dependency-name: "javax.money:money-api"
-      - dependency-name: "org.apache.karaf:*"
-      - dependency-name: "org.apache.karaf.features:*"
-        # Classmate 1.7.2 brings breaking changes,
-        #  hence it is updated in Validator 9.2
+      - dependency-name: "org.apache.karaf:apache-karaf"
+      - dependency-name: "org.apache.karaf.features:org.apache.karaf.features.core"
+      # Classmate 1.7.2 brings breaking changes,
+      #  hence it is updated in Validator 9.2
       - dependency-name: "com.fasterxml:classmate"
-        # We have a fixed major version of OpenJFX to work with the min JDK we require
+      # Keep maintenance branches on patch-level dependency updates.
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
@@ -379,65 +480,86 @@ updates:
     assignees: [ "marko-bekhta" ]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Tools used to build the project and render documentation.
       build-dependencies:
         patterns:
-          # Maven extensions:
-          - "*-maven-extension"
-          - "org.hibernate.infra.develocity:*"
-          # Maven plugins:
-          - "*maven*plugin*"
-          - "org.apache.maven*:*"
-          - "*surefire*"
-          - "*forbiddenapis*"
-          - "com.puppycrawl.tools:*"
-          # Other test/build dependencies
-          - "org.apache.groovy:groovy-jsr223"
-          - "org.openjdk.jmh:*" # performance testing dependency
-          - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
-          - "org.apache.logging.log4j:*"
-          - "org.slf4j:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Maven extensions, plugins and their supporting libraries
+          - "*:*-maven-extension"
+          - "*:*maven*plugin*"
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.codehaus.gmavenplus:gmavenplus-plugin"
+          - "de.thetaphi:forbiddenapis"
+          - "com.puppycrawl.tools:checkstyle"
+          - "org.codehaus.plexus:plexus-utils"
+          - "org.ow2.asm:asm" # Surefire/Failsafe plugin classpath
+          # Documentation rendering
+          - "org.asciidoctor:*"
+          - "org.hibernate.infra:hibernate-asciidoctor-*"
+          - "com.fasterxml.woodstox:woodstox-core" # WildFly patch generator
+          - "org.wildfly.core:wildfly-cli" # WildFly patch generator
+          - "org.wildfly.core:wildfly-patching"
+          - "version.org.wildfly.core"
+      # Libraries and servers used by tests and benchmarks.
+      test-dependencies:
+        patterns:
           - "junit:*"
+          - "org.junit:*"
+          - "org.junit.*:*"
           - "org.testng:*"
           - "org.easymock:*"
           - "org.jboss.arquillian:*"
-          - "org.jboss.arquillian.container:*"
+          - "org.jboss.arquillian.*:*"
+          - "org.wildfly.arquillian:*"
+          - "org.jboss.shrinkwrap:*"
+          - "org.jboss.shrinkwrap.*:*"
           - "org.jboss.modules:*"
-          - "org.jboss.shrinkwrap.resolver:*"
-          - "com.fasterxml.woodstox:*"
-          - "io.rest-assured:*"
+          - "org.wildfly:wildfly-dist"
+          - "org.wildfly:wildfly-preview-dist"
           - "net.bytebuddy:*"
+          - "fish.payara.arquillian:*"
+          - "fish.payara.distributions:payara"
+          - "io.rest-assured:*"
+          - "com.google.guava:guava"
           - "com.fasterxml.jackson.core:*"
           - "org.springframework:*"
-          # only used for perf tests based on javax:
+          - "org.slf4j:*"
+          # The release ZIP ships Log4j Core. Keep the binding on the same version.
+          - "org.apache.logging.log4j:*"
+          # Groovy is shared by script evaluator tests and test-server patching.
+          - "org.codehaus.groovy:*"
+          - "version.org.codehaus.groovy"
+          # Performance benchmarks, including the legacy EL API and implementation
+          - "org.openjdk.jmh:*"
           - "org.glassfish:javax.el"
-          - "org.codehaus.plexus:plexus-utils"
+          - "javax-el.version"
+        exclude-patterns:
+          - "org.apache.logging.log4j:log4j-api"
+          - "org.apache.logging.log4j:log4j-core"
+          - "org.apache.logging.log4j:log4j-slf4j-impl"
+          - "version.org.apache.logging.log4j"
+          - "version.org.testng"
+          - "org.testng:testng" # Provided API of the published test-utils artifact
     ignore:
-      - dependency-name: "javax.validation:*"
-      - dependency-name: "org.apache.bval:*"
+      - dependency-name: "javax.validation:validation-api"
+      - dependency-name: "org.apache.bval:bval-jsr"
       # dependencies that we align on Wildfly version that is used:
-      - dependency-name: "org.jboss.weld:*"
-      - dependency-name: "org.wildfly.arquillian:*"
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+      - dependency-name: "org.wildfly.arquillian:wildfly-arquillian-container-managed"
       - dependency-name: "jakarta.validation:jakarta.validation-api"
       - dependency-name: "jakarta.persistence:jakarta.persistence-api"
       - dependency-name: "jakarta.el:jakarta.el-api"
-      - dependency-name: "org.assertj:*"
-        # money-api/paranamer cannot be updated as any patch version
-        #  above current ones need a JDK 9 and OSGI tests won't work.
+      - dependency-name: "org.assertj:assertj-core"
+      # money-api/paranamer cannot be updated as any patch version
+      #  above current ones need a JDK 9 and OSGI tests won't work.
       - dependency-name: "com.thoughtworks.paranamer:paranamer"
       - dependency-name: "javax.money:money-api"
-      - dependency-name: "org.apache.karaf:*"
-      - dependency-name: "org.apache.karaf.features:*"
-        # Classmate 1.7.2 brings breaking changes,
-        #  hence it is updated in Validator 9.2
+      - dependency-name: "org.apache.karaf:apache-karaf"
+      - dependency-name: "org.apache.karaf.features:org.apache.karaf.features.core"
+      # Classmate 1.7.2 brings breaking changes,
+      #  hence it is updated in Validator 9.2
       - dependency-name: "com.fasterxml:classmate"
-        # We have a fixed major version of OpenJFX to work with the min JDK we require
+      # Keep maintenance branches on patch-level dependency updates.
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
