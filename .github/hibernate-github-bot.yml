@@ -2,12 +2,13 @@
 jira:
   projectKey: "HV"
   ignore:
-    # See the `build-dependencies` group in the Dependabot's configuration file
+    # Dependabot group titles for updates that can be merged as submitted.
     - user: dependabot[bot]
-      # Examples:
-      # Bump some-dep-GAV from some-version to some-version in the build-dependencies group
-      # [9.1] Bump the build-dependencies group with 2 updates
-      titlePattern: '(?:\[[^]]+\] )?Bump.*the (build-dependencies|workflow-actions) group.*+'
+      # Bump the build-dependencies group with 8 updates
+      # Bump org.junit:junit-bom from 6.0.0 to 6.0.1 in the test-dependencies group
+      # [9.2] Bump the test-dependencies group with 2 updates
+      # [9.2] Bump javax-el.version from 2.2.4 to 2.2.5 in the test-dependencies group
+      titlePattern: '^(?:\[[^]]+\] )?Bump.*the (build-dependencies|test-dependencies|workflow-actions) group.*+$'
   ignoreFiles:
     # Git
     - ".git*"
