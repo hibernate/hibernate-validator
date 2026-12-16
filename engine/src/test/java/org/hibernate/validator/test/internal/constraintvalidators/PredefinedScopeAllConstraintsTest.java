@@ -78,6 +78,7 @@ import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.UUID;
 import org.hibernate.validator.constraints.UniqueElements;
 import org.hibernate.validator.constraints.UpperCase;
+import org.hibernate.validator.constraints.WordCount;
 import org.hibernate.validator.constraints.ar.CUIL;
 import org.hibernate.validator.constraints.ar.CUIT;
 import org.hibernate.validator.constraints.br.CNPJ;
@@ -188,6 +189,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( Alphabetic.class, new AlphabeticBean() );
 		testConstraint( Alphanumeric.class, new AlphanumericBean() );
 		testConstraint( Numeric.class, new NumericBean() );
+		testConstraint( WordCount.class, new WordCountBean() );
 
 		Set<ConstraintViolation<ParameterScriptAssertBean>> parameterScriptAssertBeanViolations = getValidator( ParameterScriptAssert.class,
 				ParameterScriptAssertBean.class ).forExecutables().validateParameters(
@@ -676,6 +678,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Numeric
 		private String numeric = "invalid1";
+	}
+
+	private static class WordCountBean {
+
+		@WordCount(min = 3)
+		private String wordCount = "single";
 	}
 
 }
