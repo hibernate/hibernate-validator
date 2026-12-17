@@ -46,6 +46,7 @@ import org.hibernate.validator.ap.testmodel.ModelWithPasswordStrengthConstraints
 import org.hibernate.validator.ap.testmodel.ModelWithStartsWithConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithTrimmedConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUUIDConstraints;
+import org.hibernate.validator.ap.testmodel.ModelWithUnicodeScriptConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUniqueElementsConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithUpperCaseConstraints;
 import org.hibernate.validator.ap.testmodel.ModelWithoutConstraints;
@@ -1256,6 +1257,26 @@ public class ConstraintValidationProcessorIT extends ConstraintValidationProcess
 		assertThatDiagnosticsMatch(
 				diagnostics,
 				new DiagnosticExpectation( Kind.ERROR, 13 )
+		);
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2333")
+	public void unicodeScriptConstraints() {
+		File[] sourceFiles = new File[] {
+				compilerHelper.getSourceFile( ModelWithUnicodeScriptConstraints.class )
+		};
+
+		boolean compilationResult =
+				compilerHelper.compile( new ConstraintValidationProcessor(), diagnostics, false, true, sourceFiles );
+
+		assertFalse( compilationResult );
+		assertThatDiagnosticsMatch(
+				diagnostics,
+				new DiagnosticExpectation( Kind.ERROR, 17 ),
+				new DiagnosticExpectation( Kind.ERROR, 20 ),
+				new DiagnosticExpectation( Kind.ERROR, 23 ),
+				new DiagnosticExpectation( Kind.ERROR, 26 )
 		);
 	}
 }
