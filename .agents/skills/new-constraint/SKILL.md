@@ -159,7 +159,7 @@ For any constraint whose validator processes user-supplied input, explicitly ass
 - **Covert channels / equality bypass:** Prefer strict rejection of invalid/non-alphabet characters over silently ignoring them where applicable. For example, RFC 4648 discusses security implications of ignored characters.
 - **Decoded content:** If the validator decodes input, validate well-formedness only; never execute or interpret decoded content.
 - **Thread safety:** Validators may be reused across validations. Keep them stateless after initialization or otherwise safely initialized.
-- **Input-size behavior:** If work or allocation scales with input size, determine whether an explicit size bound is required.
+- **Input-size behavior:** If work or allocation scales with input size, determine whether an explicit size bound is required. How do worst-case runtime and temporary allocation grow with input length?
 
 State the outcome of every applicable security check in the Decision Log.
 
@@ -338,7 +338,7 @@ Example:
 Before writing files, verify that the final design plans all applicable pieces:
 
 - [ ] Annotation with correct meta-annotations.
-- [ ] `*Def` configuration class if attributes exist.
+- [ ] `*Def` programmatic constraint definition, including for constraints without custom attributes.
 - [ ] `ConstraintValidator` implementation(s).
 - [ ] `BuiltinConstraint` registration.
 - [ ] `ConstraintHelper` registration.
@@ -430,8 +430,6 @@ Keep its Javadoc generic so later constraints in the same package do not require
 
 Mirror existing packages such as `br` / `pl`.
 
-Write the SPDX license header manually because Spotless does not automatically add it to `package-info.java` / `module-info.java`.
-
 ---
 
 #### 2. Validator(s)
@@ -461,13 +459,16 @@ Use `@SupportedValidationTarget(ValidationTarget.PARAMETERS)` only when the cons
 - Resolve sentinels once.
 - Precompile patterns once.
 - Pre-lowercase/precompute lookup values once.
+- Handle malformed and boundary values.
 - Keep `isValid()` cheap.
+- Start `isValid()` with cheap checks, such as null handling, emptiness, and any length rule defined by the constraint. Reject obvious mismatches before parsing or transforming the input.
 - Prefer early returns.
 - Avoid per-validation allocations where reasonably possible.
 - Handle null, empty, malformed, and boundary values.
 - Comment non-trivial logic with a short explanation of **why**.
 - Keep validators thread-safe.
 - Do not perform unnecessary parsing or normalization on every validation.
+- Scan the original input directly when a scan can express the check clearly. Stop as soon as the result is known. When validating a `CharSequence`, avoid `toString()`, splitting, and temporary buffers where possible.
 
 ---
 
@@ -560,6 +561,8 @@ Skip adding any attribute methods if the constraint has no configurable attribut
 ---
 
 ## Engine — tests
+
+Use JUnit Jupiter for validator unit tests and engine integration tests.
 
 ### 7. Validator unit test
 
@@ -667,27 +670,27 @@ registerAllowedTypesForBuiltInConstraint(
 );
 ```
 
-The allowed types must exactly match the final Phase 2 decision.
+Match the allowed types to the engine validators and the final Phase 2 decision. Register specific types when a common supertype would also accept unsupported types. For example, register the supported integral types explicitly when the constraint excludes floating-point types.
 
 ---
 
 ### 12. Annotation Processor tests
 
-Create:
+Create a dedicated test model for each constraint:
 
 ```text
 annotation-processor/src/test/java/org/hibernate/validator/ap/testmodel/ModelWith<Name>Constraints.java
 ```
 
-with:
-- one valid usage;
-- one invalid usage.
+Include a valid usage and an invalid usage on an unsupported type. When the supported types are easy to overgeneralize, cover a closely related unsupported type, such as `double` for an integral-only constraint.
 
 Add the corresponding test to:
 
 ```text
 .../ap/ConstraintValidationProcessorIT.java
 ```
+
+Keep new cases out of `HibernateValidatorProvidedCustomConstraints` so they do not shift the line numbers asserted by shared diagnostic tests.
 
 Do this by default.
 
