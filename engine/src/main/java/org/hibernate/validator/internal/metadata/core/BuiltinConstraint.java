@@ -84,6 +84,7 @@ enum BuiltinConstraint {
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_SCRIPT_ASSERT( "org.hibernate.validator.constraints.ScriptAssert" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_STARTS_WITH( "org.hibernate.validator.constraints.StartsWith" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_TRIMMED( "org.hibernate.validator.constraints.Trimmed" ),
+	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_UNICODE_SCRIPT( "org.hibernate.validator.constraints.UnicodeScript" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_UNIQUE_ELEMENTS( "org.hibernate.validator.constraints.UniqueElements" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_UPPERCASE( "org.hibernate.validator.constraints.UpperCase" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_URL( "org.hibernate.validator.constraints.URL" ),
