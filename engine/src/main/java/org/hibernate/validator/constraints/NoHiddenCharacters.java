@@ -27,15 +27,23 @@ import org.hibernate.validator.constraints.NoHiddenCharacters.List;
  * <p>
  * The rejected characters depend on the configured {@link #level()}:
  * <ul>
- *     <li>{@link Level#STRICT} (default): rejects control characters, invisible characters and private use characters.</li>
- *     <li>{@link Level#STANDARD}: only rejects control characters. Most hidden characters, such as zero-width
- *     characters, are <strong>not</strong> detected at this level.</li>
+ *     <li>{@link Level#STRICT} (default): rejects characters of type {@link Character#CONTROL},
+ *     {@link Character#FORMAT} and {@link Character#PRIVATE_USE}, plus a fixed list of other invisible characters.</li>
+ *     <li>{@link Level#STANDARD}: only rejects characters of type {@link Character#CONTROL}. Most hidden characters,
+ *     such as zero-width characters, are <strong>not</strong> detected at this level.</li>
  * </ul>
  * Tabs and line breaks ({@code \t}, {@code \n} and {@code \r}) are accepted at both levels.
+ * <p>
+ * Character types are determined with {@link Character#getType(int)}, and therefore depend on the version of Unicode
+ * supported by the JDK in use. As a consequence, {@link Level#STRICT} may produce different results for the same text
+ * on different JDK versions, e.g. for format characters added in a more recent version of Unicode.
+ * {@link Level#STANDARD} is not affected, as the set of control characters is fixed.
  * <p>
  * Note that {@link Level#STRICT} also rejects some legitimate text relying on invisible characters:
  * many emoji, which contain a variation selector (U+FE0F) or a zero-width joiner (U+200D), and text in scripts using
  * the zero-width joiner or non-joiner (U+200C), e.g. Persian or Indic scripts.
+ * It also rejects the few format characters that are visible, e.g. the Arabic number sign (U+0600)
+ * and the Arabic end of ayah (U+06DD).
  * Use {@link Level#STANDARD} if such text must be accepted.
  * <p>
  * This constraint is meant to be combined with other constraints on text:
@@ -83,22 +91,28 @@ public @interface NoHiddenCharacters {
 	 */
 	enum Level {
 		/**
-		 * Rejects characters of the Unicode general category control ({@code Cc}), except {@code \t}, {@code \n}
-		 * and {@code \r}. Other invisible characters, such as zero-width characters, are accepted.
+		 * Rejects characters of type {@link Character#CONTROL}, i.e. of the Unicode general category control
+		 * ({@code Cc}), except {@code \t}, {@code \n} and {@code \r}. Other invisible characters, such as zero-width
+		 * characters, are accepted.
+		 * <p>
+		 * The set of control characters is fixed, so the result does not depend on the JDK version.
 		 */
 		STANDARD,
 		/**
 		 * Rejects everything rejected by {@link #STANDARD}, plus:
 		 * <ul>
-		 *     <li>format characters ({@code Cf}), e.g. zero-width characters, bidirectional control characters,
-		 *     the byte order mark, the soft hyphen and tag characters;</li>
-		 *     <li>private use characters ({@code Co});</li>
+		 *     <li>characters of type {@link Character#FORMAT}, i.e. format characters ({@code Cf}), e.g. zero-width
+		 *     characters, bidirectional control characters, the byte order mark, the soft hyphen and tag characters;</li>
+		 *     <li>characters of type {@link Character#PRIVATE_USE}, i.e. private use characters ({@code Co});</li>
 		 *     <li>all other characters having the Unicode property {@code Default_Ignorable_Code_Point},
 		 *     e.g. variation selectors and Hangul fillers;</li>
 		 *     <li>the line separator (U+2028) and the paragraph separator (U+2029);</li>
 		 *     <li>the Braille pattern blank (U+2800) and the musical symbol null notehead (U+1D159),
 		 *     which are rendered as blanks.</li>
 		 * </ul>
+		 * The format characters are those known to the JDK in use, see {@link Character#getType(int)}:
+		 * a character added as a format character in a recent version of Unicode is only rejected on a JDK
+		 * supporting that version. The other characters listed above do not depend on the JDK version.
 		 */
 		STRICT
 	}
