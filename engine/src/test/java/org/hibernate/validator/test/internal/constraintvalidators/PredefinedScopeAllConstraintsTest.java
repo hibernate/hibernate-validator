@@ -74,6 +74,7 @@ import org.hibernate.validator.constraints.PasswordStrength;
 import org.hibernate.validator.constraints.Port;
 import org.hibernate.validator.constraints.Range;
 import org.hibernate.validator.constraints.ScriptAssert;
+import org.hibernate.validator.constraints.SemVer;
 import org.hibernate.validator.constraints.StartsWith;
 import org.hibernate.validator.constraints.Trimmed;
 import org.hibernate.validator.constraints.URL;
@@ -192,6 +193,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( Numeric.class, new NumericBean() );
 		testConstraint( Base64.class, new Base64Bean() );
 		testConstraint( Finite.class, new FiniteBean() );
+		testConstraint( SemVer.class, new SemVerBean() );
 
 		Set<ConstraintViolation<ParameterScriptAssertBean>> parameterScriptAssertBeanViolations = getValidator( ParameterScriptAssert.class,
 				ParameterScriptAssertBean.class ).forExecutables().validateParameters(
@@ -692,6 +694,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Finite
 		private Double finite = Double.NaN;
+	}
+
+	private static class SemVerBean {
+
+		@SemVer
+		private String semVer = "not.a.version";
 	}
 
 }
