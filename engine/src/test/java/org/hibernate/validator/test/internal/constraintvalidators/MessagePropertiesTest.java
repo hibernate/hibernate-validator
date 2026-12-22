@@ -64,6 +64,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.NoMixedScripts;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -239,7 +240,8 @@ public class MessagePropertiesTest {
 							violationOf( Alphanumeric.class ),
 							violationOf( Numeric.class ),
 							violationOf( Base64.class ),
-							violationOf( Finite.class )
+							violationOf( Finite.class ),
+							violationOf( NoMixedScripts.class )
 					);
 
 			collectInvalidMessages( locale, invalidMessages, violations );
@@ -498,6 +500,9 @@ public class MessagePropertiesTest {
 
 		@Finite
 		private Double finite = Double.NaN;
+
+		@NoMixedScripts
+		private String noMixedScripts = "p\u0430ypal";
 
 		@SuppressWarnings("unused")
 		private boolean scriptAssert = false;
