@@ -27,6 +27,7 @@ import static org.hibernate.validator.internal.engine.ValidatorFactoryConfigurat
 import static org.hibernate.validator.internal.engine.ValidatorFactoryConfigurationHelper.registerCustomConstraintValidators;
 import static org.hibernate.validator.internal.util.CollectionHelper.newArrayList;
 
+import java.lang.annotation.Annotation;
 import java.lang.invoke.MethodHandles;
 import java.time.Duration;
 import java.util.Collections;
@@ -37,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import jakarta.validation.ClockProvider;
+import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.MessageInterpolator;
 import jakarta.validation.ParameterNameProvider;
@@ -58,6 +60,8 @@ import org.hibernate.validator.internal.engine.valueextraction.ValueExtractorMan
 import org.hibernate.validator.internal.metadata.BeanMetaDataManager;
 import org.hibernate.validator.internal.metadata.BeanMetaDataManagerImpl;
 import org.hibernate.validator.internal.metadata.core.ConstraintHelper;
+import org.hibernate.validator.internal.metadata.descriptor.ConstraintDescriptorImpl;
+import org.hibernate.validator.internal.metadata.location.ConstraintLocation.ConstraintLocationKind;
 import org.hibernate.validator.internal.metadata.provider.MetaDataProvider;
 import org.hibernate.validator.internal.metadata.provider.ProgrammaticMetaDataProvider;
 import org.hibernate.validator.internal.metadata.provider.XmlMetaDataProvider;
@@ -65,6 +69,7 @@ import org.hibernate.validator.internal.properties.javabean.JavaBeanHelper;
 import org.hibernate.validator.internal.util.ExecutableHelper;
 import org.hibernate.validator.internal.util.ExecutableParameterNameProvider;
 import org.hibernate.validator.internal.util.TypeResolutionHelper;
+import org.hibernate.validator.internal.util.annotation.ConstraintAnnotationDescriptor;
 import org.hibernate.validator.internal.util.logging.Log;
 import org.hibernate.validator.internal.util.logging.LoggerFactory;
 import org.hibernate.validator.internal.util.stereotypes.Immutable;
@@ -88,7 +93,7 @@ import org.hibernate.validator.spi.tracking.ProcessedBeansTrackingVoter;
  * @author Guillaume Smet
  * @author Marko Bekhta
  */
-public class ValidatorFactoryImpl implements HibernateValidatorFactory {
+public class ValidatorFactoryImpl implements ValidatorFactoryImplementor {
 
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 
@@ -335,10 +340,38 @@ public class ValidatorFactoryImpl implements HibernateValidatorFactory {
 		return constraintCreationContext;
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public <A extends Annotation, T> ConstraintValidator<A, T> getInitializedValidator(
+			Class<T> validatedValueType,
+			A annotation) {
+		ConstraintAnnotationDescriptor<A> annotationDescriptor = new ConstraintAnnotationDescriptor<>( annotation );
+		ConstraintDescriptorImpl<A> constraintDescriptor = new ConstraintDescriptorImpl<>(
+				constraintCreationContext.getConstraintHelper(),
+				null,
+				annotationDescriptor,
+				ConstraintLocationKind.FIELD
+		);
+		ConstraintValidator<A, ?> validator = constraintCreationContext.getConstraintValidatorManager()
+				.getInitializedValidator(
+						validatedValueType,
+						constraintDescriptor,
+						constraintCreationContext.getConstraintValidatorManager().getDefaultConstraintValidatorFactory(),
+						constraintCreationContext.getConstraintValidatorManager().getDefaultConstraintValidatorInitializationContext()
+				);
+		if ( validator == null ) {
+			throw new IllegalArgumentException(
+					"No validator found for type " + validatedValueType.getName()
+							+ " and constraint " + annotation.annotationType().getName()
+			);
+		}
+		return (ConstraintValidator<A, T>) validator;
+	}
+
 	@Override
 	public <T> T unwrap(Class<T> type) {
-		//allow unwrapping into public super types
-		if ( type.isAssignableFrom( HibernateValidatorFactory.class ) ) {
+		//allow unwrapping into public super types and internal SPI
+		if ( type.isAssignableFrom( HibernateValidatorFactory.class ) || type.isAssignableFrom( ValidatorFactoryImplementor.class ) ) {
 			return type.cast( this );
 		}
 		throw LOG.getTypeNotSupportedForUnwrappingException( type );
