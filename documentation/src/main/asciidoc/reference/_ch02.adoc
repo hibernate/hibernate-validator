@@ -936,6 +936,11 @@ Hibernate Validator!
 	Hibernate metadata impact::: None
 	Country::: South Korea
 
+`@NFeAccessKey`:: Checks that the annotated character sequence represents a valid Brazilian NF-e (Nota Fiscal Eletrônica) access key. Supports access keys containing numeric or alphanumeric CNPJ representations.
+	Supported data types::: `CharSequence`
+	Hibernate metadata impact::: None
+	Country::: Brazil
+
 `@NIP`:: Checks that the annotated character sequence represents a Polish VAT identification number (https://pl.wikipedia.org/wiki/NIP[NIP])
 	Supported data types::: `CharSequence`
 	Hibernate metadata impact::: None
