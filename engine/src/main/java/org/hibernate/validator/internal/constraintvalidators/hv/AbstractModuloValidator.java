@@ -22,6 +22,7 @@ public abstract class AbstractModuloValidator<A extends Annotation, T extends Nu
 	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
 
 	private long divisor;
+	private BigInteger bigIntegerDivisor;
 	private long expectedRemainder;
 
 	protected void init(long divisor, long expectedRemainder) {
@@ -29,6 +30,7 @@ public abstract class AbstractModuloValidator<A extends Annotation, T extends Nu
 			throw LOG.getDivisorMustBeGreaterThanZeroException();
 		}
 		this.divisor = divisor;
+		this.bigIntegerDivisor = BigInteger.valueOf( divisor );
 		this.expectedRemainder = expectedRemainder;
 	}
 
@@ -42,7 +44,7 @@ public abstract class AbstractModuloValidator<A extends Annotation, T extends Nu
 
 	private long modulo(T value) {
 		if ( value instanceof BigInteger ) {
-			return ( (BigInteger) value ).mod( BigInteger.valueOf( divisor ) ).longValue();
+			return ( (BigInteger) value ).mod( bigIntegerDivisor ).longValue();
 		}
 		long longValue = value.longValue();
 		long result = longValue % divisor;
