@@ -30,7 +30,7 @@ import org.hibernate.validator.constraints.MultipleOf.List;
  * </ul>
  *
  * @author Koen Aers
- * @since 9.2
+ * @since 10.0
  */
 @Incubating
 @Documented

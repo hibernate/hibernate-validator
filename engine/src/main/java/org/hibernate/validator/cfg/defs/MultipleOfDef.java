@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.MultipleOf;
 /**
  * Constraint definition for {@link MultipleOf}.
  * @author Koen Aers
- * @since 9.2
+ * @since 10.0
  */
 @Incubating
 public class MultipleOfDef extends ConstraintDef<MultipleOfDef, MultipleOf> {
