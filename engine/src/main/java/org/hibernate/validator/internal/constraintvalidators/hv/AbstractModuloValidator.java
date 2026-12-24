@@ -1,10 +1,14 @@
 package org.hibernate.validator.internal.constraintvalidators.hv;
 
 import java.lang.annotation.Annotation;
+import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+
+import org.hibernate.validator.internal.util.logging.Log;
+import org.hibernate.validator.internal.util.logging.LoggerFactory;
 
 /**
  * Base class for validators that check modular arithmetic conditions
@@ -15,10 +19,15 @@ import jakarta.validation.ConstraintValidatorContext;
 public abstract class AbstractModuloValidator<A extends Annotation, T extends Number>
 		implements ConstraintValidator<A, T> {
 
+	private static final Log LOG = LoggerFactory.make( MethodHandles.lookup() );
+
 	private long divisor;
 	private long expectedRemainder;
 
 	protected void init(long divisor, long expectedRemainder) {
+		if ( divisor <= 0 ) {
+			throw LOG.getDivisorMustBeGreaterThanZeroException();
+		}
 		this.divisor = divisor;
 		this.expectedRemainder = expectedRemainder;
 	}

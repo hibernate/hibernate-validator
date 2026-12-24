@@ -4,6 +4,7 @@ import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertN
 import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertThat;
 import static org.hibernate.validator.testutil.ConstraintViolationAssert.violationOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
@@ -33,6 +34,18 @@ import org.junit.jupiter.api.Test;
  * @author Koen Aers
  */
 public class MultipleOfValidatorTest {
+
+	// --- input validation ---
+
+	@Test
+	public void zeroDivisorThrows() {
+		assertThrows( IllegalArgumentException.class, () -> getMultipleOfValidatorForInteger( 0 ) );
+	}
+
+	@Test
+	public void negativeDivisorThrows() {
+		assertThrows( IllegalArgumentException.class, () -> getMultipleOfValidatorForInteger( -3 ) );
+	}
 
 	// --- null handling ---
 
