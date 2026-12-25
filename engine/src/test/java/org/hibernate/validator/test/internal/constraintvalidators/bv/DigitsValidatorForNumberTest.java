@@ -75,7 +75,10 @@ public class DigitsValidatorForNumberTest {
 				Arguments.of( new BigDecimal( "-12345.123" ) ),
 				Arguments.of( new BigDecimal( "12345.123" ) ),
 				Arguments.of( Integer.valueOf( "256874" ) ),
-				Arguments.of( Double.valueOf( "12.0001" ) )
+				Arguments.of( Double.valueOf( "12.0001" ) ),
+				Arguments.of( Double.NaN ),
+				Arguments.of( Double.POSITIVE_INFINITY ),
+				Arguments.of( Float.NEGATIVE_INFINITY )
 		);
 	}
 
