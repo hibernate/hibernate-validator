@@ -123,6 +123,28 @@ public class UUIDValidatorTest {
 		);
 	}
 
+	@ParameterizedTest
+	@MethodSource("invalidIfHyphensAreMisplacedData")
+	@TestForIssue(jiraKey = "HV-2338")
+	public void invalidIfHyphensAreMisplaced(String uuid) {
+
+		uuidAnnotation = descriptorBuilder.build().getAnnotation();
+		uuidValidator.initialize( uuidAnnotation );
+
+		assertFalse( uuidValidator.isValid( uuid, null ) );
+
+	}
+
+	private static Stream<Arguments> invalidIfHyphensAreMisplacedData() {
+		return Stream.of(
+				Arguments.of( "1e7fe6b-0dd2-48d9-bec2-7524-574ed499" ),
+				Arguments.of( "1e7fe6b0--dd2-48d9-bec2-7524574ed499" ),
+				Arguments.of( "1e7fe6b0-dd28-48d9-bec2-7524574ed49-" ),
+				Arguments.of( "1e7fe6b0-dd28-48d9-bec-27524574ed499" ),
+				Arguments.of( "------------------------------------" )
+		);
+	}
+
 	@Test
 	@TestForIssue(jiraKey = "HV-1867")
 	public void invalidIfContainsNonHexDigit() {
