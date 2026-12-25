@@ -85,6 +85,10 @@ public class UUIDValidator implements ConstraintValidator<UUID, CharSequence> {
 			char ch = value.charAt( charIndex );
 
 			if ( ch == '-' ) {
+				// a hyphen is only allowed right after a complete group, and never after the last one
+				if ( groupIndex == GROUP_LENGTHS.length - 1 || groupLength != GROUP_LENGTHS[groupIndex] ) {
+					return false;
+				}
 				groupIndex++;
 				groupLength = 0;
 			}
