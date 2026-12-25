@@ -43,7 +43,13 @@ public class DigitsValidatorForNumber implements ConstraintValidator<Digits, Num
 			bigNum = (BigDecimal) num;
 		}
 		else {
-			bigNum = new BigDecimal( num.toString() ).stripTrailingZeros();
+			try {
+				bigNum = new BigDecimal( num.toString() ).stripTrailingZeros();
+			}
+			catch (NumberFormatException nfe) {
+				// e.g. NaN or an infinite value
+				return false;
+			}
 		}
 
 		int integerPartLength = bigNum.precision() - bigNum.scale();
