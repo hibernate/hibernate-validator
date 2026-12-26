@@ -113,6 +113,10 @@ public class ISBNValidator implements ConstraintValidator<ISBN, CharSequence> {
 		private static boolean checkChecksumISBN10(String isbn) {
 			int sum = 0;
 			for ( int i = 0; i < isbn.length() - 1; i++ ) {
+				// 'X' is only allowed as the check digit
+				if ( isbn.charAt( i ) == 'X' ) {
+					return false;
+				}
 				sum += ( isbn.charAt( i ) - '0' ) * ( 10 - i );
 			}
 			sum += isbn.charAt( 9 ) == 'X' ? 10 : isbn.charAt( 9 ) - '0';
@@ -127,6 +131,10 @@ public class ISBNValidator implements ConstraintValidator<ISBN, CharSequence> {
 		private static boolean checkChecksumISBN13(String isbn) {
 			int sum = 0;
 			for ( int i = 0; i < isbn.length(); i++ ) {
+				// ISBN 13 has no 'X' check digit
+				if ( isbn.charAt( i ) == 'X' ) {
+					return false;
+				}
 				sum += ( isbn.charAt( i ) - '0' ) * ( i % 2 == 0 ? 1 : 3 );
 			}
 
