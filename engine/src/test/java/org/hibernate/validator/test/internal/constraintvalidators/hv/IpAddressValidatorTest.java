@@ -129,7 +129,10 @@ public class IpAddressValidatorTest {
 				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7348%eth0" ),
 				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7348%eth1" ),
 				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7348%eth2" ),
-				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7348%smth" )
+				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7348%smth" ),
+				Arguments.of( "0:0:0:0:0:ffff:192.168.1.1" ),
+				Arguments.of( "64:ff9b:0:0:0:0:192.0.2.33" ),
+				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:192.168.1.1%eth0" )
 		);
 	}
 
@@ -142,6 +145,8 @@ public class IpAddressValidatorTest {
 
 	private static Stream<Arguments> invalidIPv6AddressesData() {
 		return Stream.of(
+				Arguments.of( "1:2:3:4:5:192.168.1.1" ),
+				Arguments.of( "1:2:3:4:5:6:7:192.168.1.1" ),
 				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370" ),
 				Arguments.of( "2001::85a3::8a2e" ),
 				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:7334:" ),
