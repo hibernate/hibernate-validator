@@ -106,6 +106,7 @@ public class IpAddressValidator implements ConstraintValidator<IpAddress, CharSe
 							if ( !isValidIpV4( ipAddress, curtok, length ) ) {
 								return false;
 							}
+							numberOfConsumedSegments += IPv4_SEGMENTS;
 						}
 						else {
 							return false;
