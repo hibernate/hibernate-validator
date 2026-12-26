@@ -184,6 +184,9 @@ public class ISBNValidatorTest {
 				Arguments.of( "0-85131-041-X" ),
 				Arguments.of( "0-684-84328-7" ),
 				Arguments.of( "1-84356-028-1" ),
+				// 'X' at a position other than the check digit
+				Arguments.of( "X-000-00000-7" ),
+				Arguments.of( "0-X00-00000-3" ),
 				// invalid length
 				Arguments.of( "" ),
 				Arguments.of( "978-0-5" ),
@@ -334,6 +337,9 @@ public class ISBNValidatorTest {
 				Arguments.of( "978-0-684-84328-1" ),
 				Arguments.of( "978-1-84356-028-1" ),
 				Arguments.of( "978-0-54560-495-4" ),
+				// 'X' is not a valid ISBN 13 character
+				Arguments.of( "X00-0-00000-000-0" ),
+				Arguments.of( "978-0-00000-00X-2" ),
 				// invalid length
 				Arguments.of( "" ),
 				Arguments.of( "978-0-54560-4" ),
