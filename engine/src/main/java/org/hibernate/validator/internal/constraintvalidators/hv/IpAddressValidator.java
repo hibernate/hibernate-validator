@@ -120,7 +120,8 @@ public class IpAddressValidator implements ConstraintValidator<IpAddress, CharSe
 						chval = lowerCh - 'a' + 10;
 					}
 					else {
-						chval = currentCharacter - '0';
+						// the characters following '9' (':' to '@') must not be treated as hex digits
+						chval = currentCharacter <= '9' ? currentCharacter - '0' : -1;
 
 					}
 

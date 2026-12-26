@@ -172,7 +172,11 @@ public class IpAddressValidatorTest {
 				Arguments.of( "1::2::3" ),
 				Arguments.of( "1:2:3:4:5:6:7:8g" ),
 				Arguments.of( "2001:0db8:85a3:0000:0000::8a2e:0370:7334" ),
-				Arguments.of( "2001:0db8:85a3:0000:0000::8a2e:0370:0370:7334" )
+				Arguments.of( "2001:0db8:85a3:0000:0000::8a2e:0370:0370:7334" ),
+				Arguments.of( "2001:db8:85a3:8d3:1319:8a2e:370:733?" ),
+				Arguments.of( "2001:db8::;" ),
+				Arguments.of( "::<1>" ),
+				Arguments.of( "::@" )
 		);
 	}
 
