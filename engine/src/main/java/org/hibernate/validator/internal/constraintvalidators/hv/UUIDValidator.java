@@ -95,7 +95,8 @@ public class UUIDValidator implements ConstraintValidator<UUID, CharSequence> {
 					return false;
 				}
 
-				int numericValue = Character.digit( ch, 16 );
+				// only ASCII hex digits are allowed, Character#digit also accepts other Unicode digits
+				int numericValue = ch < 128 ? Character.digit( ch, 16 ) : -1;
 				if ( numericValue == -1 ) {
 					// not a hex digit
 					return false;
