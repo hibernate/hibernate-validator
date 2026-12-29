@@ -93,6 +93,7 @@ enum BuiltinConstraint {
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_CNPJ( "org.hibernate.validator.constraints.br.CNPJ",
 			Arrays.asList( JAKARTA_VALIDATION_CONSTRAINTS_PATTERN ) ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_CPF( "org.hibernate.validator.constraints.br.CPF" ),
+	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_NFE_ACCESS_KEY( "org.hibernate.validator.constraints.br.NFeAccessKey" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_RENAVAM( "org.hibernate.validator.constraints.br.RENAVAM" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_TITULO_ELEITORAL( "org.hibernate.validator.constraints.br.TituloEleitoral" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_IT_CODICE_FISCALE( "org.hibernate.validator.constraints.it.CodiceFiscale" ),

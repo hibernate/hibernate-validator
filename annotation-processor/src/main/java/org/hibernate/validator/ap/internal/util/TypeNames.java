@@ -90,6 +90,7 @@ public class TypeNames {
 		public static final String RENAVAM_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".br.RENAVAM";
 		public static final String CPF_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".br.CPF";
 		public static final String CNPJ_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".br.CNPJ";
+		public static final String NFE_ACCESS_KEY_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".br.NFeAccessKey";
 		public static final String REGON_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".pl.REGON";
 		public static final String NIP_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".pl.NIP";
 		public static final String PESEL_CHECK = ORG_HIBERNATE_VALIDATOR_CONSTRAINTS + ".pl.PESEL";
