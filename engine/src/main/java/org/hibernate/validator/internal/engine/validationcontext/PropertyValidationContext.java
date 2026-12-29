@@ -15,7 +15,6 @@ import org.hibernate.validator.internal.metadata.aggregated.BeanMetaData;
 import org.hibernate.validator.internal.metadata.core.MetaConstraint;
 import org.hibernate.validator.internal.metadata.location.AbstractPropertyConstraintLocation;
 import org.hibernate.validator.internal.metadata.location.ConstraintLocation;
-import org.hibernate.validator.internal.metadata.location.TypeArgumentConstraintLocation;
 
 /**
  * Implementation of {@link AbstractValidationContext} for property/value validation
@@ -49,16 +48,12 @@ class PropertyValidationContext<T> extends AbstractValidationContext<T> {
 
 	@Override
 	public boolean appliesTo(MetaConstraint<?> metaConstraint) {
-		return Objects.equals( validatedProperty, getPropertyName( metaConstraint.getLocation() ) );
+		return Objects.equals( validatedProperty, getPropertyName( metaConstraint.getLocation().getEffectiveLocation() ) );
 	}
 
 	private String getPropertyName(ConstraintLocation location) {
-		if ( location instanceof TypeArgumentConstraintLocation ) {
-			location = ( (TypeArgumentConstraintLocation) location ).getOuterDelegate();
-		}
-
-		if ( location instanceof AbstractPropertyConstraintLocation ) {
-			return ( (AbstractPropertyConstraintLocation<?>) location ).getPropertyName();
+		if ( location instanceof AbstractPropertyConstraintLocation<?> propertyLocation ) {
+			return propertyLocation.getPropertyName();
 		}
 
 		return null;

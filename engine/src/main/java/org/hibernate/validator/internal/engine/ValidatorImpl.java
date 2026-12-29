@@ -1317,11 +1317,12 @@ public class ValidatorImpl implements Validator, ExecutableValidator {
 		if ( !metaConstraint.getGroupList().contains( valueContext.getCurrentGroup() ) ) {
 			return false;
 		}
+
 		return isReachable(
 				validationContext,
 				valueContext.getCurrentBean(),
 				valueContext.getPropertyPath(),
-				metaConstraint.getConstraintLocationKind()
+				metaConstraint.getLocation().getEffectiveLocation().getKind()
 		);
 	}
 

@@ -4,7 +4,10 @@ import static org.hibernate.validator.testutil.ConstraintViolationAssert.assertN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.annotation.ElementType;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -56,6 +59,37 @@ public class TraversableResolverTest {
 		try ( var factory = configuration.buildValidatorFactory() ) {
 			var violations = factory.getValidator().validate( new Items() );
 			assertEquals( List.of( "items[0].name" ), violations.stream().map( violation -> violation.getPropertyPath().toString() ).toList() );
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	public void containerElementConstraintsUsePropertyElementType(boolean cacheEnabled) {
+		var calls = new HashMap<String, List<ElementType>>();
+		var configuration = ValidatorUtil.getConfiguration().enableTraversableResolverResultCache( cacheEnabled );
+		configuration.traversableResolver( new DummyTraversableResolver() {
+			@Override
+			public boolean isReachable(Object bean, Path.Node property, Class<?> rootType, Path pathToBean, ElementType elementType) {
+				calls.computeIfAbsent( property.getName(), key -> new ArrayList<>() ).add( elementType );
+				return true;
+			}
+		} );
+
+		try ( var factory = configuration.buildValidatorFactory() ) {
+			assertEquals( 2, factory.getValidator().validate( new ConstrainedItems() ).size() );
+		}
+
+		// With caching, the constraint and the cascade share the same reachability check.
+		assertEquals( cacheEnabled ? List.of( ElementType.FIELD ) : List.of( ElementType.FIELD, ElementType.FIELD ), calls.get( "items" ) );
+		assertEquals( List.of( ElementType.METHOD ), calls.get( "nestedItems" ) );
+		assertEquals( List.of( ElementType.FIELD ), calls.get( "name" ) );
+	}
+
+	private static class ConstrainedItems {
+		List<List<List<@NotNull @Valid Item>>> items = List.of( List.of( List.of( new Item() ) ) );
+
+		public List<List<@NotNull Item>> getNestedItems() {
+			return List.of( Collections.singletonList( null ) );
 		}
 	}
 
