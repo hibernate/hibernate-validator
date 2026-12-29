@@ -236,7 +236,7 @@
         <version.dependency.plugin>3.11.0</version.dependency.plugin>
         <version.depends.plugin>1.5.0</version.depends.plugin>
         <version.deploy.plugin>3.2.0</version.deploy.plugin>
-        <version.enforcer.plugin>3.7.0</version.enforcer.plugin>
+        <version.enforcer.plugin>3.8.0</version.enforcer.plugin>
         <!-- Note: when updating this version, consider reviewing the list of JDKs the forbidden API plugin is targeting. -->
         <version.forbiddenapis.plugin>3.11</version.forbiddenapis.plugin>
         <version.gmavenplus.plugin>5.1.0</version.gmavenplus.plugin>
