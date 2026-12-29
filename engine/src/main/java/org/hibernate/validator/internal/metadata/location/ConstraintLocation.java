@@ -101,6 +101,14 @@ public interface ConstraintLocation {
 	Object getValue(Object parent);
 
 	/**
+	 * Returns the location used to access the value before container element extraction.
+	 * For nested type arguments this is the location of the outermost container.
+	 */
+	default ConstraintLocation getEffectiveLocation() {
+		return this;
+	}
+
+	/**
 	 * Returns the nature of the constraint location.
 	 */
 	ConstraintLocationKind getKind();

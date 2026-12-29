@@ -23,7 +23,7 @@ public class TypeArgumentConstraintLocation implements ConstraintLocation {
 	private final TypeVariable<?> typeParameter;
 	private final Type typeForValidatorResolution;
 	private final Class<?> containerClass;
-	private final ConstraintLocation outerDelegate;
+	private final ConstraintLocation effectiveLocation;
 	private final int hashCode;
 
 	TypeArgumentConstraintLocation(ConstraintLocation delegate, TypeVariable<?> typeParameter, Type typeOfAnnotatedElement) {
@@ -32,27 +32,23 @@ public class TypeArgumentConstraintLocation implements ConstraintLocation {
 		this.typeForValidatorResolution = ReflectionHelper.boxedType( typeOfAnnotatedElement );
 		this.containerClass = TypeHelper.getErasedReferenceType( delegate.getTypeForValidatorResolution() );
 
-		ConstraintLocation outerDelegate = delegate;
-		while ( outerDelegate instanceof TypeArgumentConstraintLocation ) {
-			outerDelegate = ( (TypeArgumentConstraintLocation) outerDelegate ).delegate;
-		}
-		this.outerDelegate = outerDelegate;
+		this.effectiveLocation = delegate.getEffectiveLocation();
 		this.hashCode = buildHashCode( delegate, typeParameter );
 	}
 
 	@Override
 	public Class<?> getDeclaringClass() {
-		return delegate.getDeclaringClass();
+		return effectiveLocation.getDeclaringClass();
 	}
 
 	@Override
 	public boolean isDeclaredOnInterface() {
-		return delegate.isDeclaredOnInterface();
+		return effectiveLocation.isDeclaredOnInterface();
 	}
 
 	@Override
 	public Constrainable getConstrainable() {
-		return delegate.getConstrainable();
+		return effectiveLocation.getConstrainable();
 	}
 
 	public TypeVariable<?> getTypeParameter() {
@@ -70,25 +66,26 @@ public class TypeArgumentConstraintLocation implements ConstraintLocation {
 
 	@Override
 	public void appendTo(ExecutableParameterNameProvider parameterNameProvider, MutablePath path) {
-		delegate.appendTo( parameterNameProvider, path );
+		effectiveLocation.appendTo( parameterNameProvider, path );
 	}
 
 	@Override
 	public void applyTo(ExecutableParameterNameProvider parameterNameProvider, MutablePath path) {
-		delegate.applyTo( parameterNameProvider, path );
+		effectiveLocation.applyTo( parameterNameProvider, path );
 	}
 
 	@Override
 	public Object getValue(Object parent) {
-		return delegate.getValue( parent );
+		return effectiveLocation.getValue( parent );
 	}
 
 	public ConstraintLocation getDelegate() {
 		return delegate;
 	}
 
-	public ConstraintLocation getOuterDelegate() {
-		return outerDelegate;
+	@Override
+	public ConstraintLocation getEffectiveLocation() {
+		return effectiveLocation;
 	}
 
 	@Override
