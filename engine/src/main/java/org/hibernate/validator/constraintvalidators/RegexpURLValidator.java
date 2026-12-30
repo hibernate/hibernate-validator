@@ -93,8 +93,15 @@ public class RegexpURLValidator implements HibernateConstraintValidator<URL, Cha
 
 			int port = -1;
 			String portMatch = regexpMatcher.group( 3 );
-			if ( portMatch != null ) {
-				port = Integer.parseInt( portMatch );
+			// the port can be empty, e.g. "http://example.com:/", which is the same as no port
+			if ( portMatch != null && !portMatch.isEmpty() ) {
+				try {
+					port = Integer.parseInt( portMatch );
+				}
+				catch (NumberFormatException e) {
+					// the port only contains digits, so it exceeds the integer range
+					return null;
+				}
 			}
 			valueHolder = new ValueHolder( protocol, host, port );
 		}

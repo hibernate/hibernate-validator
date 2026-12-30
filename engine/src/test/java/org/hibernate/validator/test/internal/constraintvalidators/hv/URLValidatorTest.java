@@ -141,6 +141,28 @@ public class URLValidatorTest {
 	}
 
 	@Test
+	@TestForIssue(jiraKey = "HV-2337")
+	public void port_exceeding_the_integer_range_is_invalid() {
+		ConstraintAnnotationDescriptor<URL> descriptor = descriptorBuilder.build();
+		initialize( urlValidator, descriptor );
+		initialize( regexpURLValidator, descriptor );
+
+		assertFalse( urlValidator.isValid( "http://example.com:99999999999", null ) );
+		assertFalse( regexpURLValidator.isValid( "http://example.com:99999999999", null ) );
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2337")
+	public void empty_port_is_treated_as_no_port() {
+		ConstraintAnnotationDescriptor<URL> descriptor = descriptorBuilder.build();
+		initialize( urlValidator, descriptor );
+		initialize( regexpURLValidator, descriptor );
+
+		assertTrue( urlValidator.isValid( "http://example.com:/index.html", null ) );
+		assertTrue( regexpURLValidator.isValid( "http://example.com:/index.html", null ) );
+	}
+
+	@Test
 	@TestForIssue(jiraKey = "HV-323")
 	public void the_empty_string_is_considered_a_valid_url() {
 		ConstraintAnnotationDescriptor<URL> descriptor = descriptorBuilder.build();
