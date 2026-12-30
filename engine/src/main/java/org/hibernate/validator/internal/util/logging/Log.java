@@ -412,7 +412,7 @@ public interface Log extends BasicLogger {
 	ValidationException getInvalidCharValueException(String value);
 
 	@Message(id = 112, value = "Invalid return type: %s. Should be a enumeration type.")
-	ValidationException getInvalidReturnTypeException(@FormatWith(ClassObjectFormatter.class) Class<?> returnType, @Cause ClassCastException e);
+	ValidationException getInvalidReturnTypeException(@FormatWith(ClassObjectFormatter.class) Class<?> returnType);
 
 	@Message(id = 113, value = "%s, %s, %s are reserved parameter names.")
 	ValidationException getReservedParameterNamesException(String messageParameterName, String groupsParameterName, String payloadParameterName);
@@ -1013,5 +1013,8 @@ public interface Log extends BasicLogger {
 
 	@Message(id = 292, value = "%1$s is not a supported charset or does not support encoding.")
 	IllegalArgumentException getUnsupportedEncodingCharsetException(String charset, @Cause Exception e);
+
+	@Message(id = 293, value = "Invalid value: %1$s. Should be a constant of the enumeration type %2$s.")
+	ValidationException getInvalidEnumValueException(String value, @FormatWith(ClassObjectFormatter.class) Class<?> enumType, @Cause IllegalArgumentException e);
 
 }

@@ -438,14 +438,16 @@ class ConstraintTypeStaxBuilder extends AbstractStaxBuilder {
 			else if ( returnType == Class.class ) {
 				returnValue = classLoadingHelper.loadClass( value, defaultPackage );
 			}
-			else {
+			else if ( returnType.isEnum() ) {
 				try {
-					Class<Enum> enumClass = (Class<Enum>) returnType;
-					returnValue = Enum.valueOf( enumClass, value );
+					returnValue = Enum.valueOf( (Class<Enum>) returnType, value );
 				}
-				catch (ClassCastException e) {
-					throw LOG.getInvalidReturnTypeException( returnType, e );
+				catch (IllegalArgumentException e) {
+					throw LOG.getInvalidEnumValueException( value, returnType, e );
 				}
+			}
+			else {
+				throw LOG.getInvalidReturnTypeException( returnType );
 			}
 			return returnValue;
 		}
