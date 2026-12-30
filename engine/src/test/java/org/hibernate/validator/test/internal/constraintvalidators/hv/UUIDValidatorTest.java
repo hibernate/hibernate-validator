@@ -134,6 +134,28 @@ public class UUIDValidatorTest {
 
 	}
 
+	@ParameterizedTest
+	@MethodSource("invalidIfContainsNonAsciiDigitData")
+	public void invalidIfContainsNonAsciiDigit(String uuid) {
+
+		uuidAnnotation = descriptorBuilder.build().getAnnotation();
+		uuidValidator.initialize( uuidAnnotation );
+
+		assertFalse( uuidValidator.isValid( uuid, null ) );
+
+	}
+
+	private static Stream<Arguments> invalidIfContainsNonAsciiDigitData() {
+		return Stream.of(
+				// fullwidth digit one
+				Arguments.of( "\uFF116fab973-5c7c-4feb-a38f-b79df6d6d04a" ),
+				// fullwidth latin small letter a
+				Arguments.of( "f6fab973-5c7c-4feb-a38f-b79df6d6d04\uFF41" ),
+				// arabic-indic digit three
+				Arguments.of( "f6fab97\u0663-5c7c-4feb-a38f-b79df6d6d04a" )
+		);
+	}
+
 	@Test
 	@TestForIssue(jiraKey = "HV-1867")
 	public void invalidIfLowerCaseButUpperCaseCharacterGiven() {
