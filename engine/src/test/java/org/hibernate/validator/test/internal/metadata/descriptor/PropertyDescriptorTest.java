@@ -2,9 +2,12 @@ package org.hibernate.validator.test.internal.metadata.descriptor;
 
 import static org.hibernate.validator.testutil.DescriptorAssert.assertThat;
 import static org.hibernate.validator.testutils.ValidatorUtil.getPropertyDescriptor;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.lang.annotation.ElementType;
 import java.util.Set;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.metadata.GroupConversionDescriptor;
 import jakarta.validation.metadata.PropertyDescriptor;
 
@@ -15,6 +18,7 @@ import org.hibernate.validator.test.internal.metadata.Customer.CustomerGetterBas
 import org.hibernate.validator.test.internal.metadata.Customer.CustomerGetterComplex;
 import org.hibernate.validator.test.internal.metadata.Order.OrderBasic;
 import org.hibernate.validator.test.internal.metadata.Order.OrderComplex;
+import org.hibernate.validator.testutil.TestForIssue;
 
 import org.junit.jupiter.api.Test;
 
@@ -58,5 +62,25 @@ public class PropertyDescriptorTest {
 				CustomerGetterComplex.class,
 				OrderComplex.class
 		);
+	}
+
+	@Test
+	@TestForIssue(jiraKey = "HV-2251")
+	public void testSameConstraintOnFieldAndGetterResultsInTwoDescriptors() {
+		PropertyDescriptor descriptor = getPropertyDescriptor( Building.class, "costs" );
+
+		assertEquals( 2, descriptor.getConstraintDescriptors().size() );
+		assertEquals( 1, descriptor.findConstraints().declaredOn( ElementType.FIELD ).getConstraintDescriptors().size() );
+		assertEquals( 1, descriptor.findConstraints().declaredOn( ElementType.METHOD ).getConstraintDescriptors().size() );
+	}
+
+	private static class Building {
+		@Max(5)
+		private int costs;
+
+		@Max(5)
+		public int getCosts() {
+			return costs;
+		}
 	}
 }
