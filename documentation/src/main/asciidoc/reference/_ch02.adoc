@@ -874,6 +874,10 @@ The default is `ANY`, which means both IPv4 and IPv6 addresses are considered va
 	Supported data types::: `CharSequence`
 	Hibernate metadata impact::: None
 
+`@UnicodeScript(value=)`:: Validates that every character of the annotated character sequence belongs to one of the given Unicode scripts (e.g. `LATIN`). Scripts are determined with `Character.UnicodeScript.of(int)` and therefore depend on the version of Unicode supported by the JDK in use: this constraint may produce different results for the same text on different JDK versions, e.g. for characters added in a more recent version of Unicode. Characters of the scripts `COMMON` (e.g. digits, whitespace, most punctuation, emoji) and `INHERITED` (e.g. combining accents) are always allowed. `null` and empty sequences are considered valid. Unassigned and private use code points, as well as unpaired surrogates, belong to the script `UNKNOWN` and are invalid unless it is explicitly specified. No Unicode normalization is applied. An empty list of scripts causes an exception at initialization. This constraint is not a protection against spoofing: the given scripts can be freely mixed, and invisible characters such as the zero-width space are allowed.
+	Supported data types::: `CharSequence`
+	Hibernate metadata impact::: None
+
 `@UniqueElements`:: Checks that the annotated collection only contains unique elements. The equality is determined using the `equals()` method. The default message does not include the list of duplicate elements but you can include it by overriding the message and using the `{duplicates}` message parameter. The list of duplicate elements is also included in the dynamic payload of the constraint violation.
 	Supported data types::: `Collection`
 	Hibernate metadata impact::: None

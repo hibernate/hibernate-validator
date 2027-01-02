@@ -79,6 +79,7 @@ import org.hibernate.validator.constraints.StartsWith;
 import org.hibernate.validator.constraints.Trimmed;
 import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.UUID;
+import org.hibernate.validator.constraints.UnicodeScript;
 import org.hibernate.validator.constraints.UniqueElements;
 import org.hibernate.validator.constraints.UpperCase;
 import org.hibernate.validator.constraints.ar.CUIL;
@@ -209,6 +210,7 @@ public class MessagePropertiesTest {
 							violationOf( Port.class ),
 							violationOf( Range.class ),
 							violationOf( Trimmed.class ),
+							violationOf( UnicodeScript.class ),
 							violationOf( UniqueElements.class ),
 							violationOf( LowerCase.class ),
 							violationOf( UpperCase.class ),
@@ -405,6 +407,9 @@ public class MessagePropertiesTest {
 
 		@Trimmed
 		private String trimmed = " foo ";
+
+		@UnicodeScript(Character.UnicodeScript.LATIN)
+		private String unicodeScript = "\u0430";
 
 		@UniqueElements
 		private List<String> uniqueElements = Arrays.asList( "a", "a" );

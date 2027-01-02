@@ -78,6 +78,7 @@ import org.hibernate.validator.constraints.StartsWith;
 import org.hibernate.validator.constraints.Trimmed;
 import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.UUID;
+import org.hibernate.validator.constraints.UnicodeScript;
 import org.hibernate.validator.constraints.UniqueElements;
 import org.hibernate.validator.constraints.UpperCase;
 import org.hibernate.validator.constraints.ar.CUIL;
@@ -159,6 +160,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( Port.class, new PortBean() );
 		testConstraint( Range.class, new RangeBean() );
 		testConstraint( Trimmed.class, new TrimmedBean() );
+		testConstraint( UnicodeScript.class, new UnicodeScriptBean() );
 		testConstraint( UniqueElements.class, new UniqueElementsBean() );
 		testConstraint( LowerCase.class, new LowerCaseBean() );
 		testConstraint( UpperCase.class, new UpperCaseBean() );
@@ -490,6 +492,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Trimmed
 		private String trimmed = " foo ";
+	}
+
+	private static class UnicodeScriptBean {
+
+		@UnicodeScript(Character.UnicodeScript.LATIN)
+		private String unicodeScript = "\u0430";
 	}
 
 	private static class UniqueElementsBean {
