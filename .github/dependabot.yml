@@ -115,6 +115,11 @@ updates:
         update-types:
           - version-update:semver-major
           - version-update:semver-minor
+      # TestNG’s assertTrue and assertFalse call AbstractBooleanAssert.as(String, Object[]) with a method signature that the older AssertJ jar doesn’t provide.
+      - dependency-name: "org.testng:*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
   - package-ecosystem: "maven"
     directory: "/" # Location of package manifests
     target-branch: "9.2"
