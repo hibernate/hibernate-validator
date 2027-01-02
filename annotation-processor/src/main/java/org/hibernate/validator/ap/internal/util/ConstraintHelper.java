@@ -343,6 +343,7 @@ public class ConstraintHelper {
 		registerAllowedTypesForBuiltInConstraint( HibernateValidatorTypes.ALPHANUMERIC, CharSequence.class );
 		registerAllowedTypesForBuiltInConstraint( HibernateValidatorTypes.NUMERIC, CharSequence.class );
 		registerAllowedTypesForBuiltInConstraint( HibernateValidatorTypes.BASE64, CharSequence.class );
+		registerAllowedTypesForBuiltInConstraint( HibernateValidatorTypes.SEM_VER, CharSequence.class );
 
 		registerSupportedTypesUnwrappedByDefault( SupportedForUnwrapTypes.OPTIONAL_INT, Integer.class.getName() );
 		registerSupportedTypesUnwrappedByDefault( SupportedForUnwrapTypes.OPTIONAL_LONG, Long.class.getName() );

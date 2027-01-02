@@ -88,6 +88,7 @@ enum BuiltinConstraint {
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_UPPERCASE( "org.hibernate.validator.constraints.UpperCase" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_URL( "org.hibernate.validator.constraints.URL" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_UUID( "org.hibernate.validator.constraints.UUID" ),
+	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_SEM_VER( "org.hibernate.validator.constraints.SemVer" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_AR_CUIL( "org.hibernate.validator.constraints.ar.CUIL" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_AR_CUIT( "org.hibernate.validator.constraints.ar.CUIT" ),
 	ORG_HIBERNATE_VALIDATOR_CONSTRAINTS_BR_CNPJ( "org.hibernate.validator.constraints.br.CNPJ",
