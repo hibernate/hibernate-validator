@@ -63,6 +63,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.NoHiddenCharacters;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -157,6 +158,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( NullOrNotBlank.class, new NullOrNotBlankBean() );
 		testConstraint( NullOrNotEmpty.class, new NullOrNotEmptyBean() );
 		testConstraint( Port.class, new PortBean() );
+		testConstraint( NoHiddenCharacters.class, new NoHiddenCharactersBean() );
 		testConstraint( Range.class, new RangeBean() );
 		testConstraint( Trimmed.class, new TrimmedBean() );
 		testConstraint( UniqueElements.class, new UniqueElementsBean() );
@@ -478,6 +480,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Port
 		private int port = 70000;
+	}
+
+	private static class NoHiddenCharactersBean {
+
+		@NoHiddenCharacters
+		private String noHiddenCharacters = "foo\u0000bar";
 	}
 
 	private static class RangeBean {
