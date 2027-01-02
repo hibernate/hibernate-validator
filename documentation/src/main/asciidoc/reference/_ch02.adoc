@@ -826,6 +826,10 @@ The default is `ANY`, which means both IPv4 and IPv6 addresses are considered va
 	Supported data types::: `CharSequence`
 	Hibernate metadata impact::: None
 
+`@NoMixedScripts`:: Validates that the annotated character sequence does not mix characters from different Unicode scripts, e.g. a Cyrillic `а` hidden in the otherwise Latin word `paypal`, which is a common vehicle for homoglyph spoofing. The check follows the single-script definition of https://www.unicode.org/reports/tr39/#Mixed_Script_Detection[UTS #39, section 5.1]: characters of the `Common` and `Inherited` scripts (digits, punctuation, whitespace, combining marks, etc.) are compatible with any script, and the script combinations of the East Asian writing systems (Han with Hiragana and Katakana, Han with Hangul, Han with Bopomofo) are considered a single script. Any other combination, e.g. Latin with Cyrillic or Latin with Han, is invalid. `null` and empty character sequences are considered valid. Note that the script of a character is determined using `java.lang.Character.UnicodeScript`, i.e. the Unicode `Script` property and not the `Script_Extensions` property referenced by UTS #39, which is not exposed by the JDK: in rare cases a character that is shared by several scripts but assigned to a specific one is reported as mixed, and the outcome depends on the Unicode version supported by the JDK in use (unassigned code points are treated as a script of their own). Values written entirely in a single script that merely look like a value in another script (whole-script confusables) are not detected.
+	Supported data types::: `CharSequence`
+	Hibernate metadata impact::: None
+
 `@Normalized(form=)`:: Validates that the annotated character sequence is normalized according to the given `form`.
         Supported data types::: `CharSequence`
         Hibernate metadata impact::: None

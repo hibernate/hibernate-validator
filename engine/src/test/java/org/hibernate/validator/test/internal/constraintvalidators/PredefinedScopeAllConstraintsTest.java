@@ -63,6 +63,7 @@ import org.hibernate.validator.constraints.LowerCase;
 import org.hibernate.validator.constraints.LuhnCheck;
 import org.hibernate.validator.constraints.Mod10Check;
 import org.hibernate.validator.constraints.Mod11Check;
+import org.hibernate.validator.constraints.NoMixedScripts;
 import org.hibernate.validator.constraints.Normalized;
 import org.hibernate.validator.constraints.NotCompromised;
 import org.hibernate.validator.constraints.NullOrNotBlank;
@@ -192,6 +193,7 @@ public class PredefinedScopeAllConstraintsTest {
 		testConstraint( Numeric.class, new NumericBean() );
 		testConstraint( Base64.class, new Base64Bean() );
 		testConstraint( Finite.class, new FiniteBean() );
+		testConstraint( NoMixedScripts.class, new NoMixedScriptsBean() );
 
 		Set<ConstraintViolation<ParameterScriptAssertBean>> parameterScriptAssertBeanViolations = getValidator( ParameterScriptAssert.class,
 				ParameterScriptAssertBean.class ).forExecutables().validateParameters(
@@ -692,6 +694,12 @@ public class PredefinedScopeAllConstraintsTest {
 
 		@Finite
 		private Double finite = Double.NaN;
+	}
+
+	private static class NoMixedScriptsBean {
+
+		@NoMixedScripts
+		private String noMixedScripts = "p\u0430ypal";
 	}
 
 }

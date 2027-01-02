@@ -31,4 +31,7 @@ Corresponding constraint definitions are also available for programmatic constra
 | `@Finite`
 | Checks that a floating-point value is finite (not `NaN` or infinity).
 
+| `@NoMixedScripts`
+| Checks that a character sequence does not mix characters from different Unicode scripts (e.g. Latin and Cyrillic), to prevent homoglyph spoofing.
+
 |===
